@@ -432,7 +432,9 @@
     h += '<form class="wth-add" autocomplete="off" novalidate' + A('aria-label', 'Добавить цель', localize('Add target')) + '>';
     h += field() + probeGroup() + intervalSelect() + addBtn();
     h += '</form><div class="wth-spacer"></div>' + langSeg() + gearBtn() + '</div>';
-    h += '<div class="wth-row wth-row-view">' + windowSeg() + '<div class="wth-spacer"></div>' + legend() + '</div>';
+    h += '<div class="wth-row wth-row-view">' + windowSeg();
+    if (window.Quality && window.API.inApp) h += window.Quality.button();
+    h += '<div class="wth-spacer"></div>' + legend() + '</div>';
     return h + '</header>';
   }
 
