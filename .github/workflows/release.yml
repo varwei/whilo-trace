@@ -1,4 +1,4 @@
-name: Release
+name: macOS Intel tests
 
 on:
   workflow_dispatch:
@@ -9,63 +9,16 @@ permissions:
 jobs:
   # DB-IP City Lite and ASN Lite of the current month (the month before when that one is not out yet),
   # unpacked and checked, with manifest.json and NOTICE.txt.
-  geo:
-    runs-on: ubuntu-latest
-    outputs:
-      month: ${{ steps.fetch.outputs.month }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: v0.4.1
-      - name: Places database
-        id: fetch
-        run: |
-          python3 tools/fetch_geo.py --out .target/geo
-          month=$(python3 -c 'import json; print(json.load(open(".target/geo/manifest.json"))["month"])')
-          echo "month=$month" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: geo
-          path: .target/geo/
-          if-no-files-found: error
-
   macos:
-    needs: geo
+    strategy:
+      matrix:
+        revision: [d9e481c37f05d5b51095fff6806534bafc036726, 4a507a9b36bb07665f4ba92cb095c39fd708e5d0]
     runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: v0.4.1
+          ref: ${{ matrix.revision }}
       - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-apple-darwin,x86_64-apple-darwin
       - uses: Swatinem/rust-cache@v2
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - uses: actions/download-artifact@v4
-        with:
-          name: geo
-          path: .target/geo
       - name: Test on macOS
         run: cargo test --no-fail-fast -p whilo-trace-engine -p whilo-trace-store -p whilo-trace-geo -p whilo-trace-cli
-      - name: Desktop app (universal dmg for Apple silicon and Intel)
-        working-directory: app
-        run: npx --yes @tauri-apps/cli@2 build --target universal-apple-darwin --bundles dmg --config tauri.geo.conf.json
-      - name: Command line (universal)
-        run: |
-          cargo build --release -p whilo-trace-cli --target aarch64-apple-darwin
-          cargo build --release -p whilo-trace-cli --target x86_64-apple-darwin
-          lipo -create -output .target/whilo-trace-cli \
-            .target/aarch64-apple-darwin/release/whilo-trace-cli .target/x86_64-apple-darwin/release/whilo-trace-cli
-      - name: Package
-        run: |
-          v=$(node -p "require('./app/tauri.conf.json').version")
-          mkdir -p dist
-          cp .target/universal-apple-darwin/release/bundle/dmg/*.dmg "dist/whilo-trace-${v}-macos-universal.dmg"
-          tar -czf "dist/whilo-trace-cli-${v}-macos-universal.tar.gz" -C .target whilo-trace-cli -C "$GITHUB_WORKSPACE" README.md LICENSE-MIT LICENSE-APACHE
-          ls -la dist
-      - uses: actions/upload-artifact@v4
-        with:
-          name: macos
-          path: dist/*
