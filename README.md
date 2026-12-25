@@ -1,11 +1,41 @@
 # <img src="app/icons/icon.png" width="32" height="32" alt=""> Whilo Trace
 
-[![CI](https://github.com/Whilo-Labs/whilo-trace/actions/workflows/ci.yml/badge.svg)](https://github.com/Whilo-Labs/whilo-trace/actions/workflows/ci.yml)
-[![Release build](https://github.com/Whilo-Labs/whilo-trace/actions/workflows/release.yml/badge.svg)](https://github.com/Whilo-Labs/whilo-trace/actions/workflows/release.yml)
-[![Version](https://img.shields.io/github/v/release/Whilo-Labs/whilo-trace?label=version)](https://github.com/Whilo-Labs/whilo-trace/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/Whilo-Labs/whilo-trace/total)](https://github.com/Whilo-Labs/whilo-trace/releases)
+[![CI](https://github.com/varwei/whilo-trace/actions/workflows/ci.yml/badge.svg)](https://github.com/varwei/whilo-trace/actions/workflows/ci.yml)
+[![Release build](https://github.com/varwei/whilo-trace/actions/workflows/release.yml/badge.svg)](https://github.com/varwei/whilo-trace/actions/workflows/release.yml)
+[![Version](https://img.shields.io/github/v/release/varwei/whilo-trace?label=version)](https://github.com/varwei/whilo-trace/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/varwei/whilo-trace/total)](https://github.com/varwei/whilo-trace/releases)
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](#license)
 ![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-555)
+
+## 简体中文版
+
+Whilo Trace 可以同时监测多个目标的丢包和延迟。点开目标就能查看每一跳的统计数据和路由地图，选中异常时段后还可以导出报告，发给网络运营商。
+
+本仓库基于 [Whilo Labs 的原版](https://github.com/Whilo-Labs/whilo-trace) 增加了简体中文。**启动后点击顶部的「中文」**，或在设置里选择「简体中文」。应用会保存选择，下次启动时自动使用中文。
+
+### 下载安装
+
+[最新中文版](https://github.com/varwei/whilo-trace/releases/latest) · [所有版本](https://github.com/varwei/whilo-trace/releases) · [英文说明](#download)
+
+| 系统 | 选择哪个包 | 使用方法 |
+| --- | --- | --- |
+| Windows 10 / 11 x64 | `windows-x64-setup.exe` | 双击安装，无需管理员权限 |
+| Windows 免安装版 | `windows-x64-portable.zip` | 完整解压后运行 `whilo-trace.exe`，历史和设置保存在旁边的 `data` 文件夹 |
+| Debian / Ubuntu x86_64 | `amd64.deb` | 用系统的软件安装器打开 |
+| 其他 Linux x86_64 | `.AppImage` | 在文件属性中允许作为程序执行，然后运行 |
+| macOS（Apple 芯片和 Intel） | `macos-universal.dmg` | 打开镜像，将应用拖到「应用程序」 |
+
+下载页的文件名含版本号，可按上表中的后缀选择。命令行工具在 Windows 便携包内，Linux 和 macOS 另提供 `whilo-trace-cli` 的 `.tar.gz` 压缩包。各版本的 `SHA256SUMS.txt` 列出了对应文件的校验值。
+
+### 中文使用指南
+
+1. 按 `Ctrl+N` 添加域名或 IP 地址，在首页查看延迟和丢包时间线。
+2. 点开目标查看路由。中间节点显示「部分响应」时，先看后续节点和目标是否也丢包，再判断故障位置。
+3. 选中要分析的时段，打开「运营商诊断报告」，选择 HTML 并点击「保存报告」。浏览器可直接打开导出的中文报告。
+
+地图优先显示数据库中的中文国家名，缺少中文时显示英文。Linux 若显示方块，请安装中文字体（如 Ubuntu 的 `fonts-noto-cjk`）后重新登录桌面。
+
+---
 
 > See where packets get lost on the way to the hosts you care about: per-hop loss and latency for several hosts at once, live timelines, the route on a world map, 30 days of local history (or as long as you like) and a report for your ISP.
 
@@ -60,7 +90,7 @@
 
 ## Download
 
-Get the latest version from **[Releases](https://github.com/Whilo-Labs/whilo-trace/releases)**.
+Get the latest version from **[Releases](https://github.com/varwei/whilo-trace/releases)**.
 
 | System | File | |
 |---|---|---|
