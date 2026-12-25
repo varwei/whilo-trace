@@ -169,6 +169,7 @@ impl City {
             cc: Some(self.cc.into()),
             country_en: land.map(|c| c.en.into()),
             country_ru: land.map(|c| c.ru.into()),
+            country_zh: None,
             lat: Some(self.lat),
             lon: Some(self.lon),
             asn: Some(asn),

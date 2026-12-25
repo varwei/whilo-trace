@@ -34,7 +34,7 @@
 | **History** | Everything is kept locally in SQLite: 30 days by default, from 7 days to forever in the settings. A strip of the last day, week or month with loss marks opens any moment of the past, up to 24 hours on the screen at a time. |
 | **Report for your ISP** | Any period as HTML, PNG, CSV and JSON, with the time zone, the findings, the route changes and the places and networks of the hops, in the interface language. The CSV files are safe to open in a spreadsheet. |
 | **In the background** | Closing the window leaves the app in the notification area, still probing; it can start with the system. A notification comes when a target stops answering for a minute or the loss to it reaches 10% (5 to 20% in the settings), naming the hop where the loss starts, and again when it is over. |
-| **Interface** | English and Russian; light, dark or system theme; reorder targets by drag and drop, and the order is kept. Shortcuts: Ctrl+N for a new target, Ctrl+1 to Ctrl+6 for the window, Ctrl+, for the settings. |
+| **Interface** | English, Russian and Simplified Chinese; light, dark or system theme; reorder targets by drag and drop, and the order is kept. Shortcuts: Ctrl+N for a new target, Ctrl+1 to Ctrl+6 for the window, Ctrl+, for the settings. |
 
 ## Screenshots
 
@@ -143,7 +143,7 @@ The interface (`app/ui`) is plain HTML, CSS and JavaScript without a bundler. Se
 | `?mock=geo-none` | no places database: the map has no places and offers to download one |
 | `?mock=geo-broken` | the places database cannot be read, and the map offers to download one |
 | `?mock=calm` | the system asks for less motion: the map starts without its packet |
-| `?theme=dark`, `?lang=en` | check a theme or a language |
+| `?theme=dark`, `?lang=en`, `?lang=zh-CN` | check a theme or a language |
 
 Flags combine with commas, as in `?mock=live,geo-new`.
 

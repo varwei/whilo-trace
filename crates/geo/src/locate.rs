@@ -16,6 +16,7 @@ pub struct Located {
     pub cc: Option<String>,
     pub country_en: Option<String>,
     pub country_ru: Option<String>,
+    pub country_zh: Option<String>,
     pub lat: Option<f64>,
     pub lon: Option<f64>,
     pub asn: Option<u32>,

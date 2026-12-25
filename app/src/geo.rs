@@ -548,12 +548,17 @@ fn answer(offer: Option<GeoOffer>, reason: &str) -> GeoCheckRes {
     }
 }
 
-/// The country name in the interface language; Russian falls back to English.
-fn country(lang: &str, en: Option<String>, ru: Option<String>) -> Option<String> {
-    if lang == "en" {
-        en
-    } else {
-        ru.or(en)
+/// The country name in the interface language; Russian and Chinese fall back to English.
+fn country(
+    lang: &str,
+    en: Option<String>,
+    ru: Option<String>,
+    zh: Option<String>,
+) -> Option<String> {
+    match lang {
+        "zh-CN" => zh.or(en),
+        "en" => en,
+        _ => ru.or(en),
     }
 }
 
@@ -561,7 +566,7 @@ fn home_of(h: whilo_trace_geo::Home, lang: &str) -> TraceHome {
     TraceHome {
         lat: h.at.lat,
         lon: h.at.lon,
-        country: country(lang, h.country_en, h.country_ru),
+        country: country(lang, h.country_en, h.country_ru, h.country_zh),
         city: h.city,
         cc: h.cc,
         source: if h.manual { "manual" } else { "auto" }.into(),
@@ -575,13 +580,17 @@ fn home_of(h: whilo_trace_geo::Home, lang: &str) -> TraceHome {
 fn place_text(g: &HopGeo, lang: &str) -> HopPlace {
     let en = lang == "en";
     let mut place = match g.level.as_str() {
-        "own" if g.special.as_deref() == Some("cgnat") => if en {
+        "own" if g.special.as_deref() == Some("cgnat") => if lang == "zh-CN" {
+            "运营商 CGNAT"
+        } else if en {
             "provider's CGNAT"
         } else {
             "CGNAT провайдера"
         }
         .to_string(),
-        "own" => if en {
+        "own" => if lang == "zh-CN" {
+            "本地网络"
+        } else if en {
             "home network"
         } else {
             "домашняя сеть"
@@ -600,7 +609,9 @@ fn place_text(g: &HopGeo, lang: &str) -> HopPlace {
         _ => String::new(),
     };
     if g.verdict.as_deref() == Some("impossible") && !place.is_empty() {
-        place.push_str(if en {
+        place.push_str(if lang == "zh-CN" {
+            "（往返时间已排除此位置）"
+        } else if en {
             " (ruled out by the round trip)"
         } else {
             " (по задержке невозможно)"
@@ -618,7 +629,7 @@ fn hop_geo(g: whilo_trace_geo::HopGeo, lang: &str) -> HopGeo {
     HopGeo {
         level: g.level.name().into(),
         special: g.special.map(|s| s.name().into()),
-        country: country(lang, g.country_en, g.country_ru),
+        country: country(lang, g.country_en, g.country_ru, g.country_zh),
         city: g.city,
         region: g.region,
         cc: g.cc,

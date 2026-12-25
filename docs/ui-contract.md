@@ -255,7 +255,7 @@ resumes it, then at its saved interval.
     was looked up has `special: null`, also a simulated router in a documentation range: classify hops by
     `level`, not by `special`.
   - `city`, `region`: as the database has them (English in DB-IP Lite). `cc`: ISO 3166 alpha-2.
-    `country`: in the interface language (`settings.lang`; Russian falls back to English).
+    `country`: in the interface language (`settings.lang`; Russian and Chinese fall back to English).
   - `lat`, `lon`: the point the database gives, rounded to 0.01°, kept when the check finds it
     impossible. A `country` hop may have a point or not.
   - `asn`, `asOrg`: the autonomous system, from the ASN database.
@@ -289,7 +289,7 @@ resumes it, then at its saved interval.
 
 ## Settings
 
-`{ warnMs: 100, badMs: 200, theme: "system" | "light" | "dark", lang: "ru" | "en", window: "10m",
+`{ warnMs: 100, badMs: 200, theme: "system" | "light" | "dark", lang: "ru" | "en" | "zh-CN", window: "10m",
 geoCheck: null, home: null | { lat, lon }, probeCap: 50, keepDays: 30, closeToTray: true, autostart: false,
 alerts: true, alertLossPct: 10, updateCheck: null }`.
 `closeToTray`: closing the window leaves the app in the notification area, probing; `false` quits.

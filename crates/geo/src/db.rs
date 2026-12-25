@@ -101,6 +101,7 @@ impl Locate for GeoDb {
             found.cc = text(rec.country.iso_code);
             found.country_en = text(rec.country.names.en);
             found.country_ru = text(rec.country.names.ru);
+            found.country_zh = text(rec.country.names.zh);
             found.lat = rec.location.latitude;
             found.lon = rec.location.longitude;
         }
@@ -154,6 +155,8 @@ struct Names<'a> {
     en: Option<&'a str>,
     #[serde(borrow, default)]
     ru: Option<&'a str>,
+    #[serde(borrow, default, rename = "zh-CN", alias = "zh")]
+    zh: Option<&'a str>,
 }
 
 #[derive(Deserialize, Default)]
@@ -302,7 +305,7 @@ mod tests {
                 "geoname_id": 2_921_044,
                 "is_in_european_union": true,
                 "iso_code": "DE",
-                "names": {"de": "Deutschland", "en": "Germany", "fr": "Allemagne", "ru": "Германия"}
+                "names": {"de": "Deutschland", "en": "Germany", "fr": "Allemagne", "ru": "Германия", "zh-CN": "德国"}
             },
             "location": {"latitude": 50.1109, "longitude": 8.6821},
             "subdivisions": [{"geoname_id": 2_905_330, "iso_code": "HE", "names": {"en": "Hesse"}}]
@@ -400,6 +403,7 @@ mod tests {
                 cc: Some("DE".into()),
                 country_en: Some("Germany".into()),
                 country_ru: Some("Германия".into()),
+                country_zh: Some("德国".into()),
                 lat: Some(50.1109),
                 lon: Some(8.6821),
                 asn: Some(64504),

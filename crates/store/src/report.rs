@@ -76,7 +76,7 @@ pub struct Document<'a> {
     /// Findings as the interface shows them, in its language; an empty list prints none.
     /// `None` prints the engine's own, in English: the command line.
     pub findings: Option<Vec<String>>,
-    /// "ru" or "en": the language of the HTML page. CSV and JSON stay in English.
+    /// "ru", "en" or "zh-CN": the language of the HTML page. CSV and JSON stay in English.
     pub lang: &'a str,
     /// The route map as the interface drew it (PNG). The HTML page shows it inline, so the page
     /// stays one file, and credits DB-IP for the places on it.
@@ -166,6 +166,16 @@ pub fn status_label(s: HopStatus, probe: ProbeKind) -> String {
 
 /// Status names as the interface shows them, neutral; the hint explains them.
 pub fn status_text(s: HopStatus, lang: &str, probe: ProbeKind) -> String {
+    if lang == "zh-CN" {
+        return match s {
+            HopStatus::Ok => "正常".into(),
+            HopStatus::Silent => format!("未响应 {}", probe_label(probe)),
+            HopStatus::RateLimited => "部分响应".into(),
+            HopStatus::Lossy => "丢包".into(),
+            HopStatus::NoReply => "无响应".into(),
+            HopStatus::Unreachable => "返回目标不可达".into(),
+        };
+    }
     let ru = lang == "ru";
     match s {
         HopStatus::Ok => pick(ru, "в норме", "OK").into(),
@@ -374,9 +384,23 @@ pub fn json(r: &Report) -> String {
 
 /// A change of the route in words: "14:02 from hop 6: 203.0.113.5 → 198.51.100.7".
 pub fn change_text(c: &RouteChange, tz_offset_min: i32, ru: bool) -> String {
+    localized_change(c, tz_offset_min, if ru { "ru" } else { "en" })
+}
+
+fn localized_change(c: &RouteChange, tz_offset_min: i32, lang: &str) -> String {
+    let ru = lang == "ru";
     let at = format_time(c.ts_ms, tz_offset_min);
     let ip = |a: &Option<std::net::IpAddr>| a.map_or("*".to_string(), |a| a.to_string());
     match &c.change {
+        RouteChangeKind::Address { from, to } if lang == "zh-CN" => {
+            format!("{at}：目标地址 {from} → {to}")
+        }
+        RouteChangeKind::Router { ttl, from, to } if lang == "zh-CN" => {
+            format!("{at}：路由从第 {ttl} 跳开始变化，{} → {}", ip(from), ip(to))
+        }
+        RouteChangeKind::Length { from, to } if lang == "zh-CN" => {
+            format!("{at}：目标响应从第 {from} 跳变为第 {to} 跳")
+        }
         RouteChangeKind::Address { from, to } if ru => format!("{at}: адрес цели {from} → {to}"),
         RouteChangeKind::Address { from, to } => format!("{at}: the target address {from} → {to}"),
         RouteChangeKind::Router { ttl, from, to } if ru => {
@@ -469,7 +493,12 @@ pub fn document_json(d: &Document) -> String {
 
 fn method(r: &Report, lang: &str) -> String {
     let m = probe_method(r.probe);
-    if lang == "ru" {
+    if lang == "zh-CN" {
+        format!(
+            "{m}，每隔 {:.1} 秒向每个 TTL 发送一个探测包，逐跳统计覆盖整个时段",
+            r.interval_s
+        )
+    } else if lang == "ru" {
         format!(
             "{m}, одна проба на каждый TTL раз в {} с, статистика хопов за весь период",
             num(r.interval_s, 1, true)
@@ -515,10 +544,12 @@ struct Words {
 }
 
 /// The note under the report: the statuses that are not loss, named as in the hop table.
-fn note(ru: bool, probes: &[ProbeKind]) -> String {
-    let lang = if ru { "ru" } else { "en" };
+fn note(lang: &str, probes: &[ProbeKind]) -> String {
+    let ru = lang == "ru";
     let quote = |s: String| {
-        if ru {
+        if lang == "zh-CN" {
+            format!("“{s}”")
+        } else if ru {
             format!("«{s}»")
         } else {
             format!("\"{s}\"")
@@ -535,17 +566,52 @@ fn note(ru: bool, probes: &[ProbeKind]) -> String {
     ));
     let named = match silent.as_slice() {
         [] => partial,
+        many if lang == "zh-CN" => format!("{}或{partial}", many.join("、")),
         many => format!("{} {} {partial}", many.join(", "), pick(ru, "или", "or")),
     };
-    if ru {
+    if lang == "zh-CN" {
+        format!("标为{named}的节点可能限制了自身的响应频率。只有持续到目标的丢包才会影响连接。")
+    } else if ru {
         format!("Хоп со статусом {named} сам может отвечать не на все пробы; на соединение влияют только потери, которые продолжаются до цели.")
     } else {
         format!("A hop marked {named} may itself answer only some probes; only loss that continues to the destination affects the connection.")
     }
 }
 
-fn words(ru: bool) -> Words {
-    if ru {
+fn words(lang: &str) -> Words {
+    if lang == "zh-CN" {
+        Words {
+            title: "网络路径报告",
+            interval: "时段",
+            to: "至",
+            rounds: "轮探测",
+            generated: "生成时间",
+            dest_chart: "到目标的延迟与丢包",
+            hop_chart: "跳点",
+            hops: "逐跳数据",
+            avg_line: "平均延迟",
+            band: "最小值到最大值",
+            loss: "丢包",
+            partial: "部分响应",
+            cols: [
+                "跳数",
+                "地址",
+                "名称",
+                "丢包率",
+                "已发送",
+                "平均",
+                "最小",
+                "最大",
+                "抖动",
+                "最近",
+                "状态",
+            ],
+            unknown: "地址未知",
+            method: "探测方法",
+            times_in: "时区",
+            map: "路由地图",
+        }
+    } else if lang == "ru" {
         Words {
             title: "Отчет о сетевом пути",
             interval: "Период",
@@ -605,7 +671,7 @@ fn words(ru: bool) -> Words {
 
 pub fn document_html(d: &Document) -> String {
     let ru = d.lang == "ru";
-    let w = words(ru);
+    let w = words(d.lang);
     let tz = tz_label(d.tz_offset_min);
     let single = d.sections.len() == 1;
     let heading = match d.sections.as_slice() {
@@ -708,12 +774,19 @@ pub fn document_html(d: &Document) -> String {
             let items: String = r
                 .changes
                 .iter()
-                .map(|c| format!("<li>{}</li>", esc(&change_text(c, d.tz_offset_min, ru))))
+                .map(|c| {
+                    format!(
+                        "<li>{}</li>",
+                        esc(&localized_change(c, d.tz_offset_min, d.lang))
+                    )
+                })
                 .collect();
             let _ = write!(
                 body,
                 "<h3>{}</h3><ul class=\"changes\">{items}</ul>",
-                if ru {
+                if d.lang == "zh-CN" {
+                    "路由变化"
+                } else if ru {
                     "Изменения маршрута"
                 } else {
                     "Changes of the route"
@@ -764,7 +837,11 @@ footer {{ margin-top: 28px; color: #8a92a3; font-size: 12px; }}
 <footer>{generator}. {method_word}: {method}. {times_in} {tz}. {note}{credit}</footer>
 </main></body></html>
 "#,
-        lang = if ru { "ru" } else { "en" },
+        lang = match d.lang {
+            "zh-CN" => "zh-CN",
+            "ru" => "ru",
+            _ => "en",
+        },
         heading = esc(&heading),
         interval = w.interval,
         from = format_time(d.from_ms, d.tz_offset_min),
@@ -782,7 +859,7 @@ footer {{ margin-top: 28px; color: #8a92a3; font-size: 12px; }}
         method_word = w.method,
         method = esc(&methods),
         times_in = w.times_in,
-        note = esc(&note(ru, &d.probes())),
+        note = esc(&note(d.lang, &d.probes())),
         credit = esc(&credit),
     )
 }

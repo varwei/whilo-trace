@@ -6,11 +6,12 @@
 // Every visible text is written in the interface language and carries data-en.
 (function () {
   'use strict';
+  var localize = window.WTLocalize;
   var WT = window.WT;
   var DAY = 86400000, SLOTS = 200, MIN = 60000, NB = ' ';
 
   /* ---------- texts and numbers ---------- */
-  function isEN() { return document.documentElement.dataset.lang === 'en'; }
+  function isEN() { return document.documentElement.dataset.lang !== 'ru'; }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function pick(ru, en) { return isEN() ? en : ru; }
   // Visible text in the interface language with data-en (leaf elements only: theme.js rewrites their text).
@@ -37,15 +38,15 @@
   }
   // [ru, en]
   function cnt(n, ru3, en2) { return [nInt(n, false) + ' ' + ruN(n, ru3[0], ru3[1], ru3[2]), nInt(n, true) + ' ' + (n === 1 ? en2[0] : en2[1])]; }
-  function andList(a, en) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + (en ? ' and ' : ' и ') + a[a.length - 1]; }
+  function andList(a, en) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + (en ? localize(' and ') : ' и ') + a[a.length - 1]; }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   // Seconds or ms as the header writes them: «2,5», «1», «0,5» (en «2.5»), one decimal at most.
   function num1(v, en) { var s = String(Math.round(v * 10) / 10); return en ? s : s.replace('.', ','); }
   // «каждые 2,5 с» / «every 2.5 s»; one second reads as words.
   function every(v) {
-    if (Math.abs(v - 1) < 1e-9) return ['каждую секунду', 'every second'];
-    return ['каждые ' + num1(v, false) + NB + 'с', 'every ' + num1(v, true) + ' s'];
+    if (Math.abs(v - 1) < 1e-9) return ['каждую секунду', localize('every second')];
+    return ['каждые ' + num1(v, false) + NB + 'с', localize('every ') + num1(v, true) + ' s'];
   }
 
   /* ---------- time ---------- */
@@ -65,8 +66,8 @@
   // The day relative to now in the zone tz (as in fields): «сегодня», «вчера», otherwise the date.
   function dayOf(ms, en, tz) {
     var k = fields(ms, tz).day - fields(nowMs(), tz).day;
-    if (k === 0) return en ? 'today' : 'сегодня';
-    if (k === -1) return en ? 'yesterday' : 'вчера';
+    if (k === 0) return en ? localize('today') : 'сегодня';
+    if (k === -1) return en ? localize('yesterday') : 'вчера';
     return dateOf(ms, tz, en);
   }
   // «08:50-09:00»; with the day «сегодня 08:50-09:00»; over midnight «вчера 23:55 - сегодня 00:05».
@@ -163,10 +164,10 @@
     if (window.Live && window.Live.set) window.Live.set({}).catch(function () { /* the next snapshot brings it */ });
   }
   function spanName() {
-    return SPAN === DAY ? ['История за сутки', 'Last 24 hours'] : SPAN === 7 * DAY ? ['История за неделю', 'Last 7 days'] : ['История за месяц', 'Last 30 days'];
+    return SPAN === DAY ? ['История за сутки', localize('Last 24 hours')] : SPAN === 7 * DAY ? ['История за неделю', localize('Last 7 days')] : ['История за месяц', localize('Last 30 days')];
   }
   function spanSeg() {
-    return '<span class="seg hx-span" role="group">' + [[1, 'сутки', 'day'], [7, 'неделя', 'week'], [30, 'месяц', 'month']].map(function (d) {
+    return '<span class="seg hx-span" role="group">' + [[1, 'сутки', localize('day')], [7, 'неделя', localize('week')], [30, 'месяц', localize('month')]].map(function (d) {
       return '<button type="button" class="hx-span-btn" data-days="' + d[0] + '" aria-pressed="' + (SPAN === d[0] * DAY) + '">' + L(d[1], d[2]) + '</button>';
     }).join('') + '</span>';
   }
@@ -232,26 +233,26 @@
   function livePage() { var n = nowMs(); return { a: n - SPAN, b: n, live: true }; }
   function stripHtml(empty) {
     var pg = livePage(), tk = tickLabels([0, 1, 2, 3, 4, 5].map(function (k) { return pg.a + SPAN * k / 5; }));
-    var back = pick(SPAN === DAY ? 'На сутки раньше' : SPAN === 7 * DAY ? 'На неделю раньше' : 'На месяц раньше', SPAN === DAY ? 'One day back' : SPAN === 7 * DAY ? 'One week back' : 'One month back');
-    var fwd = pick(SPAN === DAY ? 'На сутки позже' : SPAN === 7 * DAY ? 'На неделю позже' : 'На месяц позже', SPAN === DAY ? 'One day forward' : SPAN === 7 * DAY ? 'One week forward' : 'One month forward');
+    var back = pick(SPAN === DAY ? 'На сутки раньше' : SPAN === 7 * DAY ? 'На неделю раньше' : 'На месяц раньше', SPAN === DAY ? localize('One day back') : SPAN === 7 * DAY ? localize('One week back') : localize('One month back'));
+    var fwd = pick(SPAN === DAY ? 'На сутки позже' : SPAN === 7 * DAY ? 'На неделю позже' : 'На месяц позже', SPAN === DAY ? localize('One day forward') : SPAN === 7 * DAY ? localize('One week forward') : localize('One month forward'));
     var nav = '<div class="hx-nav">' +
       '<button type="button" class="btn btn-sm btn-icon hx-prev" title="' + esc(back) + '" aria-label="' + esc(back) + '"' + (empty ? ' disabled' : '') + '>' + I.prev + '</button>' +
       '<button type="button" class="btn btn-sm btn-icon hx-next" disabled title="' + esc(fwd) + '" aria-label="' + esc(fwd) + '">' + I.next + '</button></div>';
     var lane = empty
-      ? '<div class="hx-lane"><div class="hx-clip"></div>' + L('Отметки потерь появятся после первых проб', 'Loss marks appear after the first probes', 'hx-empty') + '</div>'
-      : '<div class="hx-lane" role="slider" tabindex="0" aria-label="' + esc(pick('Рамка окна на полосе истории', 'Window frame on the history strip')) + '">' +
+      ? '<div class="hx-lane"><div class="hx-clip"></div>' + L('Отметки потерь появятся после первых проб', localize('Loss marks appear after the first probes'), 'hx-empty') + '</div>'
+      : '<div class="hx-lane" role="slider" tabindex="0" aria-label="' + esc(pick('Рамка окна на полосе истории', localize('Window frame on the history strip'))) + '">' +
         '<div class="hx-clip">' + GRID + '<i class="hx-sel"></i><span class="hx-marks"></span></div><i class="hx-frame"></i><i class="hx-cursor" hidden></i></div>';
     var ticks = tk.map(function (p, k) {
       return '<span class="hx-tk num' + (k === 0 ? ' first' : k === 5 ? ' last' : '') + '" style="left:' + (k * 20) + '%" data-en="' + esc(p[1]) + '">' + esc(isEN() ? p[1] : p[0]) + '</span>';
     }).join('');
     var state = empty ? '' :
       '<div class="hx-state"><span class="hx-win"></span><span class="hx-range num"></span>' +
-      '<span class="hx-live"><i class="dot" aria-hidden="true"></i>' + L('сейчас', 'live') + '</span>' +
-      '<button type="button" class="btn btn-sm hx-now">' + I.toNow + L('К текущему моменту', 'Back to now') + '</button></div>';
+      '<span class="hx-live"><i class="dot" aria-hidden="true"></i>' + L('сейчас', localize('live')) + '</span>' +
+      '<button type="button" class="btn btn-sm hx-now">' + I.toNow + L('К текущему моменту', localize('Back to now')) + '</button></div>';
     var nm = spanName();
     return '<section class="hx' + (empty ? ' is-empty' : '') + '" data-mode="live" aria-label="' + esc(pick(nm[0], nm[1])) + '">' +
       '<div class="hx-top"><div class="hx-title">' + L(nm[0], nm[1], 'hx-name') + spanSeg() +
-      (empty ? L('пока пусто', 'empty so far', 'hx-sub') : L('отметки потерь всех целей · щелкните по полосе или перетащите рамку', 'loss marks of all targets · click the strip or drag the frame', 'hx-sub')) + '</div>' +
+      (empty ? L('пока пусто', localize('empty so far'), 'hx-sub') : L('отметки потерь всех целей · щелкните по полосе или перетащите рамку', localize('loss marks of all targets · click the strip or drag the frame'), 'hx-sub')) + '</div>' +
       state + '</div>' +
       '<div class="hx-body">' + nav + lane + '<span></span><div class="hx-ticks">' + ticks + '<span class="hx-read" hidden></span></div></div></section>';
   }
@@ -339,7 +340,7 @@
       sel.style.left = fe.style.left = l + '%';
       sel.style.width = fe.style.width = (r - l) + '%';
       fe.classList.toggle('narrow', lane.clientWidth * (r - l) / 100 < 14);
-      setText(h.querySelector('.hx-win'), 'окно ' + winName(fr.W, false), winName(fr.W, true) + ' window');
+      setText(h.querySelector('.hx-win'), 'окно ' + winName(fr.W, false), winName(fr.W, true) + localize(' window'));
       setText(h.querySelector('.hx-range'), span(fr.a, fr.b, !live, false), span(fr.a, fr.b, !live, true));
       lane.setAttribute('aria-valuemin', String(Math.round(fr.W / MIN)));
       lane.setAttribute('aria-valuemax', String(SPAN / MIN));
@@ -361,7 +362,7 @@
         var lost = st.marks.some(function (m) { return m[0] < t1 && m[1] > t0; });
         cur.hidden = false;
         cur.style.left = (st.hover * 100) + '%';
-        placeReadout(h, st.hover, [span(t0, t1, true, false) + (lost ? ' · потери' : ' · без потерь'), span(t0, t1, true, true) + (lost ? ' · loss' : ' · no loss')]);
+        placeReadout(h, st.hover, [span(t0, t1, true, false) + (lost ? ' · потери' : ' · без потерь'), span(t0, t1, true, true) + (lost ? localize(' · loss') : localize(' · no loss'))]);
       } else {
         cur.hidden = true;
         placeReadout(h, 0, null);
@@ -514,10 +515,10 @@
       if (!past) return;
       if (!el.querySelector('.pb')) {
         el.innerHTML = '<div class="pb" role="status">' + I.past + '<div class="pb-text"><span class="pb-title"></span>' +
-          L('Сводка и таймлайны показывают этот период. Опрос идет, новые данные сохраняются.', 'The summary and timelines show this period. Probing goes on, new data is saved.', 'pb-sub') +
-          '</div><button type="button" class="btn btn-primary pb-now">' + I.toNow + L('К текущему моменту', 'Back to now') + '</button></div>';
+          L('Сводка и таймлайны показывают этот период. Опрос идет, новые данные сохраняются.', localize('The summary and timelines show this period. Probing goes on, new data is saved.'), 'pb-sub') +
+          '</div><button type="button" class="btn btn-primary pb-now">' + I.toNow + L('К текущему моменту', localize('Back to now')) + '</button></div>';
       }
-      setText(el.querySelector('.pb-title'), 'Смотрю прошлое: ' + span(fr.a, fr.b, true, false), 'Viewing the past: ' + span(fr.a, fr.b, true, true));
+      setText(el.querySelector('.pb-title'), 'Смотрю прошлое: ' + span(fr.a, fr.b, true, false), localize('Viewing the past: ') + span(fr.a, fr.b, true, true));
     }
     el.addEventListener('click', function (e) {
       var b = e.target.closest('.pb-now');
@@ -548,16 +549,16 @@
   function emptyText(iv) {
     var e = every(iv);
     return ['Введите имя или IP-адрес в поле сверху. Whilo Trace будет опрашивать путь до цели ' + e[0] + ' и покажет потери и задержку на каждом хопе.',
-      'Type a name or IP address in the field above. Whilo Trace will probe the path to it ' + e[1] + ' and show loss and latency at every hop.'];
+      localize('Type a name or IP address in the field above. Whilo Trace will probe the path to it ') + e[1] + localize(' and show loss and latency at every hop.')];
   }
   function emptyHtml(o) {
     var tx = emptyText(ivOf(o));
-    return '<div class="es">' + I.route + '<h2 data-en="Add your first target">' + esc(pick('Добавьте первую цель', 'Add your first target')) + '</h2>' +
+    return '<div class="es">' + I.route + '<h2 data-en="Add your first target">' + esc(pick('Добавьте первую цель', localize('Add your first target'))) + '</h2>' +
       L(tx[0], tx[1], 'es-text', 'p') +
-      '<div class="es-picks">' + L('Для начала:', 'To start:') + PICKS.map(function (p) {
+      '<div class="es-picks">' + L('Для начала:', localize('To start:')) + PICKS.map(function (p) {
         return '<button type="button" class="btn es-pick" data-host="' + esc(p[0]) + '">' + I.plus + mono(p[0]) + '<span class="es-aside" data-en="' + esc(p[1]) + '">' + esc(p[1]) + '</span></button>';
       }).join('') + '</div>' +
-      L('Свой роутер и хоп провайдера потом можно вынести из трассы цели отдельными таймлайнами.', 'Later you can pin your router and the provider\'s hop from a target\'s trace as separate timelines.', 'es-note', 'p') + '</div>';
+      L('Свой роутер и хоп провайдера потом можно вынести из трассы цели отдельными таймлайнами.', localize('Later you can pin your router and the provider\'s hop from a target\'s trace as separate timelines.'), 'es-note', 'p') + '</div>';
   }
   // A quick-start button adds through o.onPick(host), else through the header (WTH.add): a promise, and that path
   // shows its own errors under the add field. Without either, add_target here, errors under the buttons.
@@ -636,68 +637,68 @@
     ctx = ctx || {};
     var e = parseCode(code), c = e.code, d = e.detail, host = ctx.host || e.host || '', probe = ctx.probe || e.probe;
     var P = probe ? probeLabel({ probe: probe }) : '', iv = ctx.interval > 0 ? every(ctx.interval) : null;
-    var out = { code: c, detail: d, status: ['ошибка', 'Error'], title: ['', ''], hint: ['', ''] };
+    var out = { code: c, detail: d, status: ['ошибка', localize('Error')], title: ['', ''], hint: ['', ''] };
     if (c === 'invalid_host') {
-      out.status = ['неверный адрес', 'Invalid address'];
-      out.title = ['Это не похоже на имя или IP-адрес' + (host ? ': ' + host : '') + '.', 'This does not look like a name or an IP address' + (host ? ': ' + host : '') + '.'];
-      out.hint = ['Введите имя, например example.com, или адрес IPv4, например 1.1.1.1.', 'Type a name such as example.com or an IPv4 address such as 1.1.1.1.'];
+      out.status = ['неверный адрес', localize('Invalid address')];
+      out.title = ['Это не похоже на имя или IP-адрес' + (host ? ': ' + host : '') + '.', localize('This does not look like a name or an IP address') + (host ? ': ' + host : '') + '.'];
+      out.hint = ['Введите имя, например example.com, или адрес IPv4, например 1.1.1.1.', localize('Type a name such as example.com or an IPv4 address such as 1.1.1.1.')];
     } else if (c === 'resolve_failed') {
-      out.status = ['не удалось найти хост', 'Host not found'];
-      out.title = [host ? 'Имя ' + host + ' не нашлось в DNS.' : 'Имя не нашлось в DNS.', host ? 'The name ' + host + ' was not found in DNS.' : 'The name was not found in DNS.'];
-      out.hint = iv ? ['Проверьте написание. Whilo Trace пробует снова ' + iv[0] + '.', 'Check the spelling. Whilo Trace retries ' + iv[1] + '.'] : ['Проверьте написание.', 'Check the spelling.'];
+      out.status = ['не удалось найти хост', localize('Host not found')];
+      out.title = [host ? 'Имя ' + host + ' не нашлось в DNS.' : 'Имя не нашлось в DNS.', host ? localize('The name ') + host + localize(' was not found in DNS.') : localize('The name was not found in DNS.')];
+      out.hint = iv ? ['Проверьте написание. Whilo Trace пробует снова ' + iv[0] + '.', localize('Check the spelling. Whilo Trace retries ') + iv[1] + '.'] : ['Проверьте написание.', localize('Check the spelling.')];
     } else if (c === 'no_ipv4') {
-      out.status = ['нет адреса IPv4', 'No IPv4 address'];
-      out.title = host ? ['Имя ' + host + ' нашлось, но у него только адреса IPv6.', 'The name ' + host + ' resolves, but only to IPv6 addresses.']
-        : ['У этого имени только адреса IPv6.', 'This name resolves only to IPv6 addresses.'];
-      out.hint = ['Whilo Trace пока работает только с IPv4.', 'Whilo Trace works with IPv4 only for now.'];
+      out.status = ['нет адреса IPv4', localize('No IPv4 address')];
+      out.title = host ? ['Имя ' + host + ' нашлось, но у него только адреса IPv6.', localize('The name ') + host + localize(' resolves, but only to IPv6 addresses.')]
+        : ['У этого имени только адреса IPv6.', localize('This name resolves only to IPv6 addresses.')];
+      out.hint = ['Whilo Trace пока работает только с IPv4.', localize('Whilo Trace works with IPv4 only for now.')];
     } else if (c === 'probe_unavailable' && /permi|denied|eperm|eacces/i.test(d)) {
       // The system does not let the app open the sockets of this probe type.
-      out.status = P ? ['нет прав на ' + P + '-сокеты', 'No ' + P + ' socket permission'] : ['нет прав на сокеты проб', 'No probe socket permission'];
-      out.title = P ? ['Не опрашивается, пока нет прав на ' + P + '-сокеты.', 'Not probed until ' + P + ' sockets are allowed.']
-        : ['Не опрашивается, пока нет прав на сокеты проб.', 'Not probed until probe sockets are allowed.'];
+      out.status = P ? ['нет прав на ' + P + '-сокеты', localize('No ') + P + localize(' socket permission')] : ['нет прав на сокеты проб', localize('No probe socket permission')];
+      out.title = P ? ['Не опрашивается, пока нет прав на ' + P + '-сокеты.', localize('Not probed until ') + P + localize(' sockets are allowed.')]
+        : ['Не опрашивается, пока нет прав на сокеты проб.', localize('Not probed until probe sockets are allowed.')];
     } else if (c === 'probe_unavailable') {
       var avail = WT.probesAvailable.filter(function (p) { return p !== probe; }).map(function (p) { return probeLabel({ probe: p }); });
-      out.status = P ? ['пробы ' + P + ' недоступны', P + ' probes unavailable'] : ['пробы недоступны', 'Probes unavailable'];
-      out.title = d ? [(P ? 'Пробы ' + P : 'Пробы') + ' не отправляются: ' + dot(d), (P ? P + ' probes' : 'Probes') + ' cannot be sent: ' + dot(d)]
-        : P ? ['Пробы ' + P + ' пока недоступны.', P + ' probes are not available yet.'] : ['Этот тип пробы пока недоступен.', 'This probe type is not available yet.'];
-      if (!d && avail.length) out.hint = ['Доступны: ' + andList(avail, false) + '.', 'Available: ' + andList(avail, true) + '.'];
+      out.status = P ? ['пробы ' + P + ' недоступны', P + localize(' probes unavailable')] : ['пробы недоступны', localize('Probes unavailable')];
+      out.title = d ? [(P ? 'Пробы ' + P : 'Пробы') + ' не отправляются: ' + dot(d), (P ? P + localize(' probes') : localize('Probes')) + localize(' cannot be sent: ') + dot(d)]
+        : P ? ['Пробы ' + P + ' пока недоступны.', P + localize(' probes are not available yet.')] : ['Этот тип пробы пока недоступен.', localize('This probe type is not available yet.')];
+      if (!d && avail.length) out.hint = ['Доступны: ' + andList(avail, false) + '.', localize('Available: ') + andList(avail, true) + '.'];
     } else if (c === 'probe_failed') {
-      out.status = ['пробы не отправляются', 'Probes fail'];
-      out.title = d ? ['Пробы не отправляются: ' + dot(d), 'Probes cannot be sent: ' + dot(d)] : ['Пробы не отправляются.', 'Probes cannot be sent.'];
+      out.status = ['пробы не отправляются', localize('Probes fail')];
+      out.title = d ? ['Пробы не отправляются: ' + dot(d), localize('Probes cannot be sent: ') + dot(d)] : ['Пробы не отправляются.', localize('Probes cannot be sent.')];
     } else if (c === 'no_network') {
-      out.status = ['нет сети', 'No network'];
-      out.title = ['Пробы не уходят: на этом компьютере нет сети.', 'Probes cannot be sent: this computer has no network.'];
-      out.hint = ['Такие раунды не считаются потерями и на графике остаются пропуском.', 'Such rounds are not counted as loss and stay a gap on the chart.'];
+      out.status = ['нет сети', localize('No network')];
+      out.title = ['Пробы не уходят: на этом компьютере нет сети.', localize('Probes cannot be sent: this computer has no network.')];
+      out.hint = ['Такие раунды не считаются потерями и на графике остаются пропуском.', localize('Such rounds are not counted as loss and stay a gap on the chart.')];
     } else if (c === 'invalid_interval') {
       var lo = WT.intervals[0], hi = WT.intervals[WT.intervals.length - 1];
-      out.status = ['неверный интервал', 'Invalid interval'];
-      out.title = ['Интервал выбирается из списка: от ' + num1(lo, false) + ' до ' + num1(hi, false) + NB + 'с.', 'The interval is picked from the list: ' + num1(lo, true) + ' to ' + num1(hi, true) + ' s.'];
+      out.status = ['неверный интервал', localize('Invalid interval')];
+      out.title = ['Интервал выбирается из списка: от ' + num1(lo, false) + ' до ' + num1(hi, false) + NB + 'с.', localize('The interval is picked from the list: ') + num1(lo, true) + localize(' to ') + num1(hi, true) + localize(' s.')];
     } else if (c === 'no_such_target') {
-      out.status = ['цели уже нет', 'Target is gone'];
-      out.title = ['Этой цели уже нет.', 'This target is gone.'];
+      out.status = ['цели уже нет', localize('Target is gone')];
+      out.title = ['Этой цели уже нет.', localize('This target is gone.')];
     } else if (c === 'no_such_hop') {
-      out.status = ['хопа нет в трассе', 'Hop not in the trace'];
-      out.title = ['Этого хопа нет в трассе или у него нет адреса.', 'This hop is not in the trace or has no address.'];
+      out.status = ['хопа нет в трассе', localize('Hop not in the trace')];
+      out.title = ['Этого хопа нет в трассе или у него нет адреса.', localize('This hop is not in the trace or has no address.')];
     } else if (c === 'not_implemented') {
-      out.status = ['не работает в этой сборке', 'Not in this build'];
-      out.title = ['Это пока не работает в этой сборке.', 'This does not work in this build yet.'];
+      out.status = ['не работает в этой сборке', localize('Not in this build')];
+      out.title = ['Это пока не работает в этой сборке.', localize('This does not work in this build yet.')];
     } else if (c === 'core_unavailable') {
-      out.status = ['нет данных', 'No data'];
-      out.title = ['Данные пока не пришли.', 'The data has not come in yet.'];
-      out.hint = ctx.retryS > 0 ? ['Whilo Trace пробует снова ' + every(ctx.retryS)[0] + '.', 'Whilo Trace tries again ' + every(ctx.retryS)[1] + '.']
-        : ['Whilo Trace пробует снова.', 'Whilo Trace keeps trying.'];
+      out.status = ['нет данных', localize('No data')];
+      out.title = ['Данные пока не пришли.', localize('The data has not come in yet.')];
+      out.hint = ctx.retryS > 0 ? ['Whilo Trace пробует снова ' + every(ctx.retryS)[0] + '.', localize('Whilo Trace tries again ') + every(ctx.retryS)[1] + '.']
+        : ['Whilo Trace пробует снова.', localize('Whilo Trace keeps trying.')];
     } else if (c === 'db') {
-      out.status = ['ошибка истории', 'History error'];
-      out.title = ['Не удалось прочитать или записать историю' + (d ? ': ' + dot(d) : '.'), 'Could not read or write the history' + (d ? ': ' + dot(d) : '.')];
+      out.status = ['ошибка истории', localize('History error')];
+      out.title = ['Не удалось прочитать или записать историю' + (d ? ': ' + dot(d) : '.'), localize('Could not read or write the history') + (d ? ': ' + dot(d) : '.')];
     } else if (c === 'io' && /^no documents folder/i.test(d)) {
-      out.status = ['нет папки «Документы»', 'No Documents folder'];
-      out.title = ['Не нашлась папка «Документы».', 'The Documents folder was not found.'];
-      out.hint = ['Выберите папку для отчета.', 'Pick a folder for the report.'];
+      out.status = ['нет папки «Документы»', localize('No Documents folder')];
+      out.title = ['Не нашлась папка «Документы».', localize('The Documents folder was not found.')];
+      out.hint = ['Выберите папку для отчета.', localize('Pick a folder for the report.')];
     } else if (c === 'io') {
-      out.status = ['системная ошибка', 'System error'];
-      out.title = d ? ['Системная ошибка: ' + dot(d), 'System error: ' + dot(d)] : ['Системная ошибка.', 'System error.'];
+      out.status = ['системная ошибка', localize('System error')];
+      out.title = d ? ['Системная ошибка: ' + dot(d), localize('System error: ') + dot(d)] : ['Системная ошибка.', localize('System error.')];
     } else {
-      out.title = e.raw ? ['Ошибка: ' + e.raw, 'Error: ' + e.raw] : ['Неизвестная ошибка.', 'Unknown error.'];
+      out.title = e.raw ? ['Ошибка: ' + e.raw, localize('Error: ') + e.raw] : ['Неизвестная ошибка.', localize('Unknown error.')];
     }
     out.text = [0, 1].map(function (i) { return out.title[i] + (out.hint[i] ? ' ' + out.hint[i] : ''); });
     return out;
@@ -723,13 +724,13 @@
 
   /* ---------- report dialog (7A) ---------- */
   var FMT = [
-    ['html', 'HTML', 'отчет для письма', 'report to send', 'Страница для письма: выводы, таймлайны и таблица хопов', 'Page to send: findings, timelines and hop table'],
-    ['png', 'PNG', 'таймлайны', 'timelines', 'Картинка таймлайнов, как на экране', 'Timeline picture, as on screen'],
-    ['csv', 'CSV', 'хопы и пробы, UTC', 'hops, probes, UTC', 'Таблица хопов и каждая проба; время в UTC', 'Hop table and every probe; times in UTC'],
-    ['json', 'JSON', 'все данные, UTC', 'all data, UTC', 'Все данные отчета для разбора; время в UTC', 'All report data for analysis; times in UTC'],
+    ['html', 'HTML', 'отчет для письма', localize('report to send'), 'Страница для письма: выводы, таймлайны и таблица хопов', localize('Page to send: findings, timelines and hop table')],
+    ['png', 'PNG', 'таймлайны', localize('timelines'), 'Картинка таймлайнов, как на экране', localize('Timeline picture, as on screen')],
+    ['csv', 'CSV', 'хопы и пробы, UTC', localize('hops, probes, UTC'), 'Таблица хопов и каждая проба; время в UTC', localize('Hop table and every probe; times in UTC')],
+    ['json', 'JSON', 'все данные, UTC', localize('all data, UTC'), 'Все данные отчета для разбора; время в UTC', localize('All report data for analysis; times in UTC')],
   ];
   var FILES = { html: 1, png: 1, csv: 2, json: 1 }; // report.html, timeline.png, hops.csv + samples.csv, report.json
-  var PRESETS = [['screen', 'Как на экране', 'On screen'], ['sel', 'Выделенное', 'Selection'], ['1h', '1 ч', '1 h'], ['6h', '6 ч', '6 h'], ['24h', '24 ч', '24 h'], ['custom', 'Свой', 'Custom']];
+  var PRESETS = [['screen', 'Как на экране', localize('On screen')], ['sel', 'Выделенное', localize('Selection')], ['1h', '1 ч', localize('1 h')], ['6h', '6 ч', localize('6 h')], ['24h', '24 ч', localize('24 h')], ['custom', 'Свой', localize('Custom')]];
   var PRESET_MS = { '1h': 3600000, '6h': 21600000, '24h': DAY };
   var WIN_SEP = /Windows/i.test(navigator.userAgent) ? '\\' : '/';
 
@@ -781,11 +782,11 @@
   }
   function checkCustom(o) {
     var a = parseInput(o.text[0], o.tz), b = parseInput(o.text[1], o.tz);
-    if (isNaN(a) || isNaN(b)) return ['Проверьте даты периода: ДД.ММ.ГГГГ ЧЧ:ММ', 'Check the period dates: YYYY-MM-DD HH:MM'];
-    if (b <= a) return ['Начало периода должно быть раньше конца', 'The period must start before it ends'];
-    if (b - a > DAY) return ['Период не длиннее 24 ч', 'The period can be 24 h at most'];
-    if (b > nowMs() + MIN) return ['Конец периода позже текущего момента', 'The period ends after now'];
-    if (a >= nowMs()) return ['Начало периода позже текущего момента', 'The period starts after now'];
+    if (isNaN(a) || isNaN(b)) return ['Проверьте даты периода: ДД.ММ.ГГГГ ЧЧ:ММ', localize('Check the period dates: YYYY-MM-DD HH:MM')];
+    if (b <= a) return ['Начало периода должно быть раньше конца', localize('The period must start before it ends')];
+    if (b - a > DAY) return ['Период не длиннее 24 ч', localize('The period can be 24 h at most')];
+    if (b > nowMs() + MIN) return ['Конец периода позже текущего момента', localize('The period ends after now')];
+    if (a >= nowMs()) return ['Начало периода позже текущего момента', localize('The period starts after now')];
     o.custom = [a, b];
     return null;
   }
@@ -842,23 +843,26 @@
   function finding(t, s, n, full) {
     // Numbers and route of the same period: s is rangeStats when the report is for a picked period.
     var head = full ? '' : t.host + ', ' + probeLabel(t) + ': ', p = (s && s === t.rangeStats && t.rangePath) || t.path || {}, lossy = s && s.lossPct > 0;
-    if (!n) return full ? ['За этот период данных нет.', 'No data for this period.'] : [head + 'за этот период данных нет.', head + 'no data for this period.'];
-    var r = cnt(n, ['раунд', 'раунда', 'раундов'], ['round', 'rounds']), o = lossy && p.origin ? p.origin : null;
+    if (!n) return full ? ['За этот период данных нет.', localize('No data for this period.')] : [head + 'за этот период данных нет.', head + localize('no data for this period.')];
+    var r = cnt(n, ['раунд', 'раунда', 'раундов'], [localize('round'), localize('rounds')]), o = lossy && p.origin ? p.origin : null;
     var atDest = !!o && o.ttl === p.hops; // the loss shows up only at the destination
+    var lossText = lossy && localize('{loss} loss to the destination over {rounds}')
+      .replace('{loss}', pcLoss(s.lossPct, true)).replace('{rounds}', r[1]);
+    var stop = window.WTTheme.lang === 'zh-CN' ? '。' : '.';
     if (!full) {
-      if (!lossy) return [head + 'потерь до цели нет за ' + r[0] + '.', head + 'no loss to the destination over ' + r[1] + '.'];
+      if (!lossy) return [head + 'потерь до цели нет за ' + r[0] + '.', head + localize('no loss to the destination over ') + r[1] + stop];
       return [head + 'потери до цели ' + pcLoss(s.lossPct, false) + ' за ' + r[0] + (atDest ? ', появляются только на цели' : o ? ', начинаются на хопе ' + o.ttl + atAddr(o) : '') + '.',
-        head + pcLoss(s.lossPct, true) + ' loss to the destination over ' + r[1] + (atDest ? ', showing up only at the destination' : o ? ', starting at hop ' + o.ttl + atAddr(o) : '') + '.'];
+        head + lossText + (atDest ? localize(', showing up only at the destination') : o ? localize(', starting at hop ') + o.ttl + atAddr(o) : '') + stop];
     }
     var ru = [lossy ? 'Потери до цели ' + pcLoss(s.lossPct, false) + ' за ' + r[0] + '.' : 'Потерь до цели нет за ' + r[0] + '.'];
-    var en = [lossy ? pcLoss(s.lossPct, true) + ' loss to the destination over ' + r[1] + '.' : 'No loss to the destination over ' + r[1] + '.'];
-    if (atDest) { ru.push('Потери появляются только на цели.'); en.push('Loss shows up only at the destination.'); }
-    else if (o) { ru.push('Потери начинаются на хопе ' + o.ttl + atAddr(o) + ' и продолжаются до цели.'); en.push('Loss starts at hop ' + o.ttl + atAddr(o) + ' and carries on to the destination.'); }
-    (p.unreachable || []).forEach(function (h) { ru.push('Хоп ' + h.ttl + atAddr(h) + ' сообщает, что цель недоступна.'); en.push('Hop ' + h.ttl + atAddr(h) + ' says the destination is unreachable.'); });
+    var en = [lossy ? lossText + stop : localize('No loss to the destination over ') + r[1] + stop];
+    if (atDest) { ru.push('Потери появляются только на цели.'); en.push(localize('Loss shows up only at the destination.')); }
+    else if (o) { ru.push('Потери начинаются на хопе ' + o.ttl + atAddr(o) + ' и продолжаются до цели.'); en.push(localize('Loss starts at hop ') + o.ttl + atAddr(o) + localize(' and carries on to the destination.')); }
+    (p.unreachable || []).forEach(function (h) { ru.push('Хоп ' + h.ttl + atAddr(h) + ' сообщает, что цель недоступна.'); en.push(localize('Hop ') + h.ttl + atAddr(h) + localize(' says the destination is unreachable.')); });
     var sil = p.silent || [], label = probeLabel(t);
-    if (sil.length === 1) { ru.push('Хоп ' + sil[0] + ' не отвечает на ' + label + ', хопы дальше отвечают.'); en.push('Hop ' + sil[0] + ' does not answer ' + label + '; later hops do.'); }
-    if (sil.length > 1) { ru.push('Хопы ' + andList(sil, false) + ' не отвечают на ' + label + ', хопы дальше отвечают.'); en.push('Hops ' + andList(sil, true) + ' do not answer ' + label + '; later hops do.'); }
-    (p.partial || []).forEach(function (h) { ru.push('Хоп ' + h.ttl + atAddr(h) + ' отвечает не на все пробы.'); en.push('Hop ' + h.ttl + atAddr(h) + ' answers only some probes.'); });
+    if (sil.length === 1) { ru.push('Хоп ' + sil[0] + ' не отвечает на ' + label + ', хопы дальше отвечают.'); en.push(localize('Hop ') + sil[0] + localize(' does not answer ') + label + localize('; later hops do.')); }
+    if (sil.length > 1) { ru.push('Хопы ' + andList(sil, false) + ' не отвечают на ' + label + ', хопы дальше отвечают.'); en.push(localize('Hops ') + andList(sil, true) + localize(' do not answer ') + label + localize('; later hops do.')); }
+    (p.partial || []).forEach(function (h) { ru.push('Хоп ' + h.ttl + atAddr(h) + ' отвечает не на все пробы.'); en.push(localize('Hop ') + h.ttl + atAddr(h) + localize(' answers only some probes.')); });
     return [ru.join(' '), en.join(' ')];
   }
   // [{ t, f: [ru, en] }] for the target rows of the report.
@@ -882,7 +886,7 @@
     return '<section class="rp-fs' + (cls ? ' ' + cls : '') + '"><div class="rp-fs-head">' + L(ru, en, 'rp-lbl') + (extra || '') + '</div>' + body + '</section>';
   }
   function closeBtn() {
-    var c = pick('Закрыть', 'Close');
+    var c = pick('Закрыть', localize('Close'));
     return '<button type="button" class="btn btn-ghost btn-icon btn-sm" data-act="close" aria-label="' + esc(c) + '" title="' + esc(c) + '">' + I.close + '</button>';
   }
   function dlgHead(ru, en, subHtml) {
@@ -898,33 +902,33 @@
     var rows = WT.targets, all = rows.every(function (t) { return !o.off[t.id]; });
     var items = rows.map(function (t) {
       var label = t.hopOf ? L(nm(t, false), nm(t, true)) : mono(t.host);
-      var aside = t.hopOf ? L('хоп ' + t.hop, 'hop ' + t.hop, 'rp-aside') : '<span class="rp-aside" data-en="' + esc(probeLabel(t)) + '">' + esc(probeLabel(t)) + '</span>';
+      var aside = t.hopOf ? L('хоп ' + t.hop, localize('hop ') + t.hop, 'rp-aside') : '<span class="rp-aside" data-en="' + esc(probeLabel(t)) + '">' + esc(probeLabel(t)) + '</span>';
       return toggle('tg', t.id, !o.off[t.id], label + aside);
     }).join('');
-    var btn = rows.length ? '<button type="button" class="btn btn-ghost btn-sm" data-act="tg-all">' + (all ? L('Снять все', 'Clear all') : L('Выбрать все', 'Select all')) + '</button>' : '';
-    return fsBlock('Цели', 'Targets', '<div class="rp-tg">' + (items || L('Целей пока нет', 'No targets yet', 'rp-aside')) + '</div>', btn);
+    var btn = rows.length ? '<button type="button" class="btn btn-ghost btn-sm" data-act="tg-all">' + (all ? L('Снять все', localize('Clear all')) : L('Выбрать все', localize('Select all'))) + '</button>' : '';
+    return fsBlock('Цели', localize('Targets'), '<div class="rp-tg">' + (items || L('Целей пока нет', localize('No targets yet'), 'rp-aside')) + '</div>', btn);
   }
   // The target under the dialog title (trace screen).
   function traceSub(o) {
     var t = traceRows(o).t;
     if (!t) return '';
     var n = (t.path && t.path.hops) || (WT.trace && WT.trace.hops ? WT.trace.hops.length : 0);
-    var hops = n ? cnt(n, ['хоп', 'хопа', 'хопов'], ['hop', 'hops']) : null, name = t.name && t.name !== t.host ? t.name + ' · ' : '';
-    return '<p class="rp-sub rp-target">' + mono(t.host) + L(name + 'трасса' + (hops ? ', ' + hops[0] : ''), name + 'trace' + (hops ? ', ' + hops[1] : ''), 'rp-aside') + '</p>';
+    var hops = n ? cnt(n, ['хоп', 'хопа', 'хопов'], [localize('hop'), localize('hops')]) : null, name = t.name && t.name !== t.host ? t.name + ' · ' : '';
+    return '<p class="rp-sub rp-target">' + mono(t.host) + L(name + 'трасса' + (hops ? ', ' + hops[0] : ''), name + localize('trace') + (hops ? ', ' + hops[1] : ''), 'rp-aside') + '</p>';
   }
   function traceTarget(o) {
     var r = traceRows(o), pins = r.pinned;
-    var body = '<div class="rp-line rp-first">' + L('Типы проб', 'Probe types', 'rp-k') + '<div class="rp-tg">' +
+    var body = '<div class="rp-line rp-first">' + L('Типы проб', localize('Probe types'), 'rp-k') + '<div class="rp-tg">' +
       r.probes.map(function (p) { return toggle('pr', p.id, !o.off[p.id], '<span data-en="' + esc(probeLabel(p)) + '">' + esc(probeLabel(p)) + '</span>'); }).join('') + '</div></div>';
     if (pins.length) {
-      var ru = pins.map(function (h) { return nm(h, false) + ' (хоп ' + h.hop + ')'; }).join(', '), en = pins.map(function (h) { return nm(h, true) + ' (hop ' + h.hop + ')'; }).join(', ');
-      body += '<div class="rp-pins">' + checkRow('pin', !o.off.pinned, 'Таймлайны вынесенных хопов: ' + ru, 'Timelines of pinned hops: ' + en) + '</div>';
+      var ru = pins.map(function (h) { return nm(h, false) + ' (хоп ' + h.hop + ')'; }).join(', '), en = pins.map(function (h) { return nm(h, true) + localize(' (hop ') + h.hop + ')'; }).join(', ');
+      body += '<div class="rp-pins">' + checkRow('pin', !o.off.pinned, 'Таймлайны вынесенных хопов: ' + ru, localize('Timelines of pinned hops: ') + en) + '</div>';
     }
-    return fsBlock('Цель', 'Target', body);
+    return fsBlock('Цель', localize('Target'), body);
   }
   function selHint(o) {
-    return o.from === 'trace' ? pick('Сначала выделите участок на таймлайне хопа', 'Select a range on the hop timeline first')
-      : pick('Сначала выделите участок на таймлайне', 'Select a range on a timeline first');
+    return o.from === 'trace' ? pick('Сначала выделите участок на таймлайне хопа', localize('Select a range on the hop timeline first'))
+      : pick('Сначала выделите участок на таймлайне', localize('Select a range on a timeline first'));
   }
   // The day around the period: the day the strip shows, when the period is in it.
   function lanePage(a, b) {
@@ -948,7 +952,7 @@
     var len = r[1] - r[0], x = [' · ' + dur(len, false), ' · ' + dur(len, true)];
     if (o.from === 'trace' && o.data) {
       var p = traceRows(o).probes.filter(function (q) { return !o.off[q.id]; })[0], t = p && (rowData(o, p.id) || p);
-      if (t) { var c = cnt(roundsOf(t, statsOf(o, t), r), ['раунд', 'раунда', 'раундов'], ['round', 'rounds']); x[0] += ' · ' + c[0]; x[1] += ' · ' + c[1]; }
+      if (t) { var c = cnt(roundsOf(t, statsOf(o, t), r), ['раунд', 'раунда', 'раундов'], [localize('round'), localize('rounds')]); x[0] += ' · ' + c[0]; x[1] += ' · ' + c[1]; }
     }
     // The core ends a report no later than now.
     var end = Math.min(r[1], Math.max(r[0] + 1, nowMs()));
@@ -960,12 +964,12 @@
       return '<input type="text" class="rp-in num" data-act="' + k + '" value="' + esc(o.text[i]) + '" placeholder="' + esc(ph) + '" aria-label="' + esc(label) + '" spellcheck="false" autocomplete="off">';
     };
     var d = o.cerr ? '' : '· ' + dur(o.custom[1] - o.custom[0], isEN());
-    return '<span class="rp-sum-t is-custom">' + L('с', 'from', 'rp-aside') + input('cfrom', 0, pick('Начало периода', 'Period start')) +
-      L('по', 'to', 'rp-aside') + input('cto', 1, pick('Конец периода', 'Period end')) + '<span class="rp-aside rp-cdur">' + esc(d) + '</span></span>';
+    return '<span class="rp-sum-t is-custom">' + L('с', localize('from'), 'rp-aside') + input('cfrom', 0, pick('Начало периода', localize('Period start'))) +
+      L('по', localize('to'), 'rp-aside') + input('cto', 1, pick('Конец периода', localize('Period end'))) + '<span class="rp-aside rp-cdur">' + esc(d) + '</span></span>';
   }
   function tzButton(o) {
-    var title = pick('Часовой пояс для HTML, PNG и имени папки; CSV и JSON пишут время в UTC', 'Time zone for HTML, PNG and the folder name; CSV and JSON use UTC');
-    var menu = !o.tzMenu ? '' : '<div class="rp-pmenu to-right" role="listbox" aria-label="' + esc(pick('Часовой пояс', 'Time zone')) + '">' +
+    var title = pick('Часовой пояс для HTML, PNG и имени папки; CSV и JSON пишут время в UTC', localize('Time zone for HTML, PNG and the folder name; CSV and JSON use UTC'));
+    var menu = !o.tzMenu ? '' : '<div class="rp-pmenu to-right" role="listbox" aria-label="' + esc(pick('Часовой пояс', localize('Time zone'))) + '">' +
       [['sys', tzLabel({ tz: 'sys', now: o.now }, false), tzLabel({ tz: 'sys', now: o.now }, true)], ['utc', 'UTC', 'UTC']].map(function (x) {
         var on = o.tz === x[0];
         return '<button type="button" role="option" data-act="tz-pick" data-key="' + x[0] + '" aria-selected="' + on + '"><span class="rp-pm-ck">' + (on ? I.check : '') + '</span>' + L(x[1], x[2]) + '</button>';
@@ -979,11 +983,11 @@
   }
   function periodBlock(o) {
     var r = periodRange(o) || o.custom;
-    var seg = '<div class="seg" role="group" aria-label="' + esc(pick('Период', 'Period')) + '">' + PRESETS.map(function (x) {
+    var seg = '<div class="seg" role="group" aria-label="' + esc(pick('Период', localize('Period'))) + '">' + PRESETS.map(function (x) {
       var dis = x[0] === 'sel' && !o.sel;
       return '<button type="button" data-act="period" data-key="' + x[0] + '" aria-pressed="' + (x[0] === o.period) + '"' + (dis ? ' aria-disabled="true" title="' + esc(selHint(o)) + '"' : '') + '>' + L(x[1], x[2]) + '</button>';
     }).join('') + '</div>';
-    return fsBlock('Период', 'Period', seg + '<div class="rp-lanebox">' + miniLane(o, r[0], r[1]) + '</div>' +
+    return fsBlock('Период', localize('Period'), seg + '<div class="rp-lanebox">' + miniLane(o, r[0], r[1]) + '</div>' +
       '<div class="rp-sum"><span class="rp-sumbox">' + sumHtml(o) + '</span>' + tzButton(o) + '</div>');
   }
   function tiles(o) {
@@ -996,19 +1000,19 @@
     if (!o.findings) return '';
     if (o.loadErr) { var e = errPairs(o.loadErr); return '<div class="rp-fnd"><p>' + L(e.title[0], e.title[1]) + '</p></div>'; }
     if (!periodRange(o)) return '';
-    if (!o.data) return '<div class="rp-fnd"><p class="rp-wait">' + L('Считаю выводы…', 'Working out the findings…') + '</p></div>';
+    if (!o.data) return '<div class="rp-fnd"><p class="rp-wait">' + L('Считаю выводы…', localize('Working out the findings…')) + '</p></div>';
     var list = findingsOf(o);
     if (!list.length) return '';
     if (o.from === 'trace') return '<div class="rp-fnd">' + list.map(function (x) { return '<p>' + (x.t ? chip(x.t) : '') + L(x.f[0], x.f[1]) + '</p>'; }).join('') + '</div>';
     var html = list.slice(0, 2).map(function (x) { return '<p>' + L(x.f[0], x.f[1]) + '</p>'; }).join(''), rest = list.length - 2;
     if (rest > 0) {
-      var c = cnt(rest, ['цель', 'цели', 'целей'], ['target', 'targets']);
-      html += '<p>' + L('и еще ' + c[0] + ' в отчете', 'and ' + c[1].replace(/ targets?$/, '') + ' more ' + (rest === 1 ? 'target' : 'targets') + ' in the report', 'rp-more') + '</p>';
+      var c = cnt(rest, ['цель', 'цели', 'целей'], [localize('target'), localize('targets')]);
+      html += '<p>' + L('и еще ' + c[0] + ' в отчете', localize('and ') + nInt(rest, true) + localize(' more ') + (rest === 1 ? localize('target') : localize('targets')) + localize(' in the report'), 'rp-more') + '</p>';
     }
     return '<div class="rp-fnd">' + html + '</div>';
   }
   function whatBlock(o) {
-    return fsBlock('Что войдет', 'What goes in', tiles(o) + '<div class="rp-fnd-row">' + checkRow('fnd', !!o.findings, 'Выводы простым текстом', 'Plain-text findings') + '</div>' +
+    return fsBlock('Что войдет', localize('What goes in'), tiles(o) + '<div class="rp-fnd-row">' + checkRow('fnd', !!o.findings, 'Выводы простым текстом', localize('Plain-text findings')) + '</div>' +
       '<div class="rp-fndbox">' + findingsBox(o) + '</div>');
   }
   // Folder name as the core makes it: the target's address when the rows are of one target (its probe types and the
@@ -1036,17 +1040,17 @@
     return '<span class="rp-path-f" title="' + esc(isEN() ? p[1] : p[0]) + '">' + I.folder + L(r[0], e[0], 'mono rp-path-pre') + L(r[1], e[1], 'mono rp-path-name') + '</span>';
   }
   function folderBlock(o) {
-    return fsBlock('Папка', 'Folder', '<div class="rp-path">' + pathField(pathOf(o)) +
-      '<button type="button" class="btn" data-act="dir">' + L('Изменить…', 'Change…') + '</button></div>');
+    return fsBlock('Папка', localize('Folder'), '<div class="rp-path">' + pathField(pathOf(o)) +
+      '<button type="button" class="btn" data-act="dir">' + L('Изменить…', localize('Change…')) + '</button></div>');
   }
   // The trace screen needs a probe type: the pinned hops alone are not a report.
   function fileCount(o) {
     var rows = lines(o);
-    if (o.from === 'trace' && !rows.some(function (t) { return !t.hopOf; })) return { n: 0, why: ['Выберите хотя бы один тип пробы', 'Pick at least one probe type'] };
-    if (!rows.length) return { n: 0, why: ['Выберите хотя бы одну цель', 'Pick at least one target'] };
+    if (o.from === 'trace' && !rows.some(function (t) { return !t.hopOf; })) return { n: 0, why: ['Выберите хотя бы один тип пробы', localize('Pick at least one probe type')] };
+    if (!rows.length) return { n: 0, why: ['Выберите хотя бы одну цель', localize('Pick at least one target')] };
     var n = 0;
     FMT.forEach(function (f) { if (o.fmt[f[0]]) n += FILES[f[0]]; });
-    if (!n) return { n: 0, why: ['Выберите хотя бы один формат', 'Pick at least one format'] };
+    if (!n) return { n: 0, why: ['Выберите хотя бы один формат', localize('Pick at least one format')] };
     if (o.map) n++; // map.png comes with any format
     if (o.period === 'custom' && o.cerr) return { n: 0, why: o.cerr };
     return { n: n };
@@ -1055,18 +1059,18 @@
   // a click then saves as soon as the data is in.
   function footState(o) {
     var f = fileCount(o);
-    if (o.saving) return { msg: ['Сохраняю отчет…', 'Saving the report…'], warn: false, on: false };
+    if (o.saving) return { msg: ['Сохраняю отчет…', localize('Saving the report…')], warn: false, on: false };
     if (o.err) return { msg: o.err, warn: true, on: !f.why && !o.loadErr };
     if (f.why) return { msg: f.why, warn: true, on: false };
-    if (o.loadErr) return { msg: ['Нет данных за период', 'No data for the period'], warn: true, on: false };
-    if (!o.data) return { msg: ['Готовлю данные…', 'Getting the data…'], warn: false, on: true };
-    return { msg: cnt(f.n, ['файл', 'файла', 'файлов'], ['file', 'files']), warn: false, on: true };
+    if (o.loadErr) return { msg: ['Нет данных за период', localize('No data for the period')], warn: true, on: false };
+    if (!o.data) return { msg: ['Готовлю данные…', localize('Getting the data…')], warn: false, on: true };
+    return { msg: cnt(f.n, ['файл', 'файла', 'файлов'], [localize('file'), localize('files')]), warn: false, on: true };
   }
   function footer(o) {
     var s = footState(o);
     return '<div class="rp-foot">' + L(s.msg[0], s.msg[1], 'rp-count' + (s.warn ? ' warn' : '')) +
-      '<button type="button" class="btn btn-primary" data-act="save"' + (s.on ? '' : ' disabled') + '>' + L('Сохранить отчет', 'Save report') + '</button>' +
-      '<button type="button" class="btn" data-act="close">' + L('Отмена', 'Cancel') + '</button></div>';
+      '<button type="button" class="btn btn-primary" data-act="save"' + (s.on ? '' : ' disabled') + '>' + L('Сохранить отчет', localize('Save report')) + '</button>' +
+      '<button type="button" class="btn" data-act="close">' + L('Отмена', localize('Cancel')) + '</button></div>';
   }
   // The same footer in place: its buttons stay the same elements, so a click on its way is not lost.
   function patchFoot(foot, o) {
@@ -1079,8 +1083,8 @@
   // One name for the feature in the whole interface: «Отчет для провайдера», «Report for ISP».
   function formHtml(o) {
     var trace = o.from === 'trace';
-    return '<div class="rp" role="dialog" aria-modal="true" aria-label="' + esc(pick('Отчет для провайдера', 'Report for ISP')) + '">' +
-      dlgHead('Отчет для провайдера', 'Report for ISP', trace ? traceSub(o) : '') +
+    return '<div class="rp" role="dialog" aria-modal="true" aria-label="' + esc(pick('Отчет для провайдера', localize('Report for ISP'))) + '">' +
+      dlgHead('Отчет для провайдера', localize('Report for ISP'), trace ? traceSub(o) : '') +
       '<div class="rp-body">' + (trace ? traceTarget(o) : mainTargets(o)) + periodBlock(o) + whatBlock(o) + folderBlock(o) + '</div>' + footer(o) + '</div>';
   }
   // What was saved: the target and probe types (trace screen) or the number of targets and hops (main screen), and the period.
@@ -1095,22 +1099,22 @@
     // Targets are counted by address, as in the summary: ICMP and TCP 443 to 1.1.1.1 are one target.
     var hosts = {}, nh = 0;
     lines(o).forEach(function (t) { if (t.hopOf) nh++; else hosts[t.host] = 1; });
-    var a = cnt(Object.keys(hosts).length, ['цель', 'цели', 'целей'], ['target', 'targets']), b = cnt(nh, ['хоп', 'хопа', 'хопов'], ['hop', 'hops']);
+    var a = cnt(Object.keys(hosts).length, ['цель', 'цели', 'целей'], [localize('target'), localize('targets')]), b = cnt(nh, ['хоп', 'хопа', 'хопов'], [localize('hop'), localize('hops')]);
     return [a[0] + (nh ? ', ' + b[0] : '') + ' · ' + when[0], a[1] + (nh ? ', ' + b[1] : '') + ' · ' + when[1]];
   }
   function savedHtml(o) {
-    var res = o.res, files = res.files || [], dir = String(res.dir || ''), c = cnt(files.length, ['файл', 'файла', 'файлов'], ['file', 'files']);
-    return '<div class="rp" role="dialog" aria-modal="true" aria-label="' + esc(pick('Отчет сохранен', 'Report saved')) + '">' +
-      '<div class="rp-head"><div><div class="rp-ok">' + I.check + '<h2 data-en="Report saved">' + esc(pick('Отчет сохранен', 'Report saved')) + '</h2></div>' +
+    var res = o.res, files = res.files || [], dir = String(res.dir || ''), c = cnt(files.length, ['файл', 'файла', 'файлов'], [localize('file'), localize('files')]);
+    return '<div class="rp" role="dialog" aria-modal="true" aria-label="' + esc(pick('Отчет сохранен', localize('Report saved'))) + '">' +
+      '<div class="rp-head"><div><div class="rp-ok">' + I.check + '<h2 data-en="Report saved">' + esc(pick('Отчет сохранен', localize('Report saved'))) + '</h2></div>' +
       L(o.what[0], o.what[1], 'rp-sub', 'p') + '</div>' + closeBtn() + '</div>' +
       '<div class="rp-body">' +
-      fsBlock('Папка', 'Folder', '<div class="rp-path">' + pathField([dir, dir]) + '<button type="button" class="btn" data-act="copy">' + I.copy +
-        (o.copied ? L('Скопировано', 'Copied') : L('Копировать путь', 'Copy path')) + '</button></div>') +
-      fsBlock('Файлы', 'Files', '<div class="rp-files">' + files.map(function (f) { return mono(f); }).join('') + '</div>') +
+      fsBlock('Папка', localize('Folder'), '<div class="rp-path">' + pathField([dir, dir]) + '<button type="button" class="btn" data-act="copy">' + I.copy +
+        (o.copied ? L('Скопировано', localize('Copied')) : L('Копировать путь', localize('Copy path'))) + '</button></div>') +
+      fsBlock('Файлы', localize('Files'), '<div class="rp-files">' + files.map(function (f) { return mono(f); }).join('') + '</div>') +
       '</div><div class="rp-foot">' + (o.err ? L(o.err[0], o.err[1], 'rp-count warn') : L(c[0], c[1], 'rp-count')) +
-      '<button type="button" class="btn btn-primary" data-act="open-dir">' + I.folder + L('Открыть папку', 'Open folder') + '</button>' +
-      (files.indexOf('report.html') >= 0 ? '<button type="button" class="btn" data-act="open-file">' + L('Открыть отчет', 'Open report') + '</button>' : '') +
-      '<button type="button" class="btn" data-act="close">' + L('Готово', 'Done') + '</button></div></div>';
+      '<button type="button" class="btn btn-primary" data-act="open-dir">' + I.folder + L('Открыть папку', localize('Open folder')) + '</button>' +
+      (files.indexOf('report.html') >= 0 ? '<button type="button" class="btn" data-act="open-file">' + L('Открыть отчет', localize('Open report')) + '</button>' : '') +
+      '<button type="button" class="btn" data-act="close">' + L('Готово', localize('Done')) + '</button></div></div>';
   }
 
   /* ---------- timeline picture for the report (PNG) ---------- */
@@ -1143,8 +1147,8 @@
     g.fillStyle = C.layer; g.fillRect(0, 0, W, H);
     var tz = tzLabel(o, en).split(',')[0];
     g.font = '600 16px ' + font; g.fillStyle = C.title; g.textAlign = 'left';
-    g.fillText(pick('Задержка и потери', 'Latency and loss'), pad, pad + 16);
-    var tw = g.measureText(pick('Задержка и потери', 'Latency and loss')).width;
+    g.fillText(pick('Задержка и потери', localize('Latency and loss')), pad, pad + 16);
+    var tw = g.measureText(pick('Задержка и потери', localize('Latency and loss'))).width;
     g.font = '13px ' + font; g.fillStyle = C.muted;
     g.fillText(rangeText(r[0], r[1], o.tz, en).replace(/‑/g, '-') + ' (' + tz + ') · Whilo Trace', pad + tw + 12, pad + 16);
     var sec = fields(r[0], o.tz).s || fields(r[1], o.tz).s, warn = (WT.settings && WT.settings.warnMs) || 100, bad = (WT.settings && WT.settings.badMs) || 200;
@@ -1158,7 +1162,7 @@
       g.font = (t.hopOf ? '600 14px ' + font : '600 14px ' + monoF);
       g.fillText(name, x0, y + 15);
       var x = x0 + g.measureText(name).width + 10;
-      var sub = t.hopOf ? t.host + ' · ' + (en ? 'hop ' : 'хоп ') + t.hop : (t.name && t.name !== t.host ? t.name : '');
+      var sub = t.hopOf ? t.host + ' · ' + (en ? localize('hop ') : 'хоп ') + t.hop : (t.name && t.name !== t.host ? t.name : '');
       if (sub) { g.font = '13px ' + (t.hopOf ? monoF : font); g.fillStyle = C.muted; g.fillText(sub, x, y + 15); x += g.measureText(sub).width + 10; }
       if (!t.hopOf) {
         var lb = probeLabel(t);
@@ -1169,9 +1173,9 @@
       }
       var parts = [];
       if (s) {
-        parts.push([(en ? 'loss ' : 'потери ') + pc(s.lossPct || 0, en), s.lossPct > 0 ? C['loss-text'] : C.text]);
-        if (s.avg != null) parts.push([(en ? 'avg ' : 'сред. ') + msTxt(s.avg, en), C.text]);
-        if (s.max != null) parts.push([(en ? 'max ' : 'макс. ') + msTxt(s.max, en), C.text]);
+        parts.push([(en ? localize('loss ') : 'потери ') + pc(s.lossPct || 0, en), s.lossPct > 0 ? C['loss-text'] : C.text]);
+        if (s.avg != null) parts.push([(en ? localize('avg ') : 'сред. ') + msTxt(s.avg, en), C.text]);
+        if (s.max != null) parts.push([(en ? localize('max ') : 'макс. ') + msTxt(s.max, en), C.text]);
       }
       g.font = '13px ' + font; g.textAlign = 'right';
       var rx = x0 + pw;
@@ -1339,7 +1343,7 @@
       }
       soft();
     }
-    function saveErr(e) { var x = errPairs(e); return ['Не удалось сохранить отчет. ' + x.title[0], 'Could not save the report. ' + x.title[1]]; }
+    function saveErr(e) { var x = errPairs(e); return ['Не удалось сохранить отчет. ' + x.title[0], localize('Could not save the report. ') + x.title[1]]; }
     function save() {
       if (closed || o.saving) return;
       var r = periodRange(o), en = isEN();
@@ -1385,7 +1389,7 @@
       window.API.call('open_folder', { path: p }).then(function () { if (!closed && had) paint(); }, function (e) {
         if (closed) return;
         var x = errPairs(e);
-        o.err = ['Не удалось открыть. ' + x.title[0], 'Could not open it. ' + x.title[1]];
+        o.err = ['Не удалось открыть. ' + x.title[0], localize('Could not open it. ') + x.title[1]];
         paint();
       });
     }

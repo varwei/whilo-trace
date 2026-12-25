@@ -22,8 +22,9 @@
 //   timeText(ms, sec), spanText([fromMs, toMs]): {ru, en}; statsOf(src, range); S, L, EN.
 (function () {
   'use strict';
+  var localize = window.WTLocalize;
   var WT = window.WT, W = 1000;
-  var EN = document.documentElement.dataset.lang === 'en';
+  var EN = document.documentElement.dataset.lang !== 'ru';
   var CALM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
 
   /* ---------- text ---------- */
@@ -61,7 +62,7 @@
   function dayOf(ms) {
     var ago = Math.round((dayStart(WT.nowMs || WT.toMs || Date.now()) - dayStart(ms)) / 864e5), d = new Date(ms);
     if (ago <= 0) return { ru: '', en: '' };
-    if (ago === 1) return { ru: 'вчера ', en: 'yesterday ' };
+    if (ago === 1) return { ru: 'вчера ', en: localize('yesterday ') };
     var y = d.getFullYear(), m = two(d.getMonth() + 1), dd = two(d.getDate());
     return { ru: dd + '.' + m + '.' + y + ' ', en: y + '‑' + m + '‑' + dd + ' ' };
   }
@@ -75,8 +76,8 @@
   function durText(ms) {
     var s = Math.round(ms / 100) / 10, h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = Math.round((s % 60) * 10) / 10;
     var ru = [], en = [];
-    if (h) { ru.push(h + ' ч'); en.push(h + ' h'); }
-    if (m) { ru.push(m + ' мин'); en.push(m + ' min'); }
+    if (h) { ru.push(h + ' ч'); en.push(h + localize(' h')); }
+    if (m) { ru.push(m + ' мин'); en.push(m + localize(' min')); }
     if (r || (!h && !m)) { ru.push(String(r).replace('.', ',') + ' с'); en.push(r + ' s'); }
     return { ru: ru.join(' '), en: en.join(' ') };
   }
@@ -179,8 +180,8 @@
     // «probe_unavailable: <detail>»: without a status for the whole code, the short status of its base code
     if (!status && base) status = inLang(ask(base[1]).status);
     if (!title) { title = text; hint = ''; }
-    if (!title) title = L('Ошибка: ', 'Error: ') + code;
-    return { status: status || L('ошибка', 'Error'), title: title, hint: hint };
+    if (!title) title = L('Ошибка: ', localize('Error: ')) + code;
+    return { status: status || L('ошибка', localize('Error')), title: title, hint: hint };
   }
   // The place of the chart: the error well of the history part (HE.rowError), or the same well with the texts only.
   function wellHtml(t, e) {
@@ -311,7 +312,7 @@
   /* ---------- pieces of the label ---------- */
   function chipHtml(probe) { var p = probeOf(probe); return S(p.ru, p.en, 'chip'); }
   function gripHtml() {
-    var t = L('Перетащите или нажмите Alt+стрелку, чтобы поменять порядок', 'Drag, or press Alt+arrow, to reorder');
+    var t = L('Перетащите или нажмите Alt+стрелку, чтобы поменять порядок', localize('Drag, or press Alt+arrow, to reorder'));
     return '<button class="tl-grip" type="button" aria-label="' + esc(t) + '" title="' + esc(t) + '">' + GRIP + '</button>';
   }
   // Unpin a hop from the main screen: on the label of a pinned hop, shown under the pointer and with the keyboard.
@@ -323,7 +324,7 @@
   function unpinHtml(item, o) {
     var row = o.unpin ? pinnedRow(item) : null;
     if (row == null) return '';
-    var t = L('Убрать хоп с главного экрана', 'Unpin the hop from the main screen');
+    var t = L('Убрать хоп с главного экрана', localize('Unpin the hop from the main screen'));
     return '<button class="tl-unpin" type="button" data-row="' + esc(row) + '" aria-label="' + esc(t) + '" title="' + esc(t) + '">' + CLOSE + '</button>';
   }
   // Status of track tr with its key k (keyOf). The explanation is only in the hint; a target's «loss» has none
@@ -350,34 +351,34 @@
     return h + '</span>';
   }
   // A paused track: the chip next to its status.
-  function pauseHtml(tr) { return tr.src && tr.src.paused ? S('пауза', 'paused', 'chip tl-pz') : ''; }
+  function pauseHtml(tr) { return tr.src && tr.src.paused ? S('пауза', localize('paused'), 'chip tl-pz') : ''; }
   function statKV(kru, ken, vHtml) { return '<span class="tl-stat">' + S(kru, ken, 'k') + vHtml + '</span>'; }
   function statsHtml(st, k, o, compact) {
     if (k === 'silent' || k === 'error') return '';
     if (!st || st.avg == null) {
-      return k === 'noreply' ? '<span class="tl-stats">' + statKV('потери', 'loss', PCT(st ? st.lossPct : 100, 'v num')) + '</span>' : '';
+      return k === 'noreply' ? '<span class="tl-stats">' + statKV('потери', localize('loss'), PCT(st ? st.lossPct : 100, 'v num')) + '</span>' : '';
     }
-    var pre = o.range ? S('за период', 'for period', 'tl-per') : '';
+    var pre = o.range ? S('за период', localize('for period'), 'tl-per') : '';
     if (compact) {
       return '<span class="tl-stats">' +
-        statKV('сред.', 'avg', S(fr(st.avg), fe(st.avg), 'v num')) +
-        statKV('мин.', 'min', S(fr(st.min), fe(st.min), 'v num')) +
-        statKV('макс.', 'max', MS(st.max, 'v num')) + '</span>';
+        statKV('сред.', localize('avg'), S(fr(st.avg), fe(st.avg), 'v num')) +
+        statKV('мин.', localize('min'), S(fr(st.min), fe(st.min), 'v num')) +
+        statKV('макс.', localize('max'), MS(st.max, 'v num')) + '</span>';
     }
     return '<span class="tl-stats">' + pre +
-      statKV('сред.', 'avg', MS(st.avg, 'v num')) +
-      statKV('мин.', 'min', MS(st.min, 'v num')) +
-      statKV('макс.', 'max', MS(st.max, 'v num')) + '</span>';
+      statKV('сред.', localize('avg'), MS(st.avg, 'v num')) +
+      statKV('мин.', localize('min'), MS(st.min, 'v num')) +
+      statKV('макс.', localize('max'), MS(st.max, 'v num')) + '</span>';
   }
   function winHtml(key) { var w = winOf(key); return S(w.ru, w.en, 'tl-win'); }
   function hopSub(item, short) {
     if (!item.hop) return '';
     if (short) {
-      var full = L('хоп ' + item.hop + ' на пути к ' + item.of, 'hop ' + item.hop + ' on the path to ' + item.of);
-      return S('хоп ' + item.hop, 'hop ' + item.hop, 'tl-sub', ' title="' + esc(full) + '"');
+      var full = L('хоп ' + item.hop + ' на пути к ' + item.of, localize('hop ') + item.hop + localize(' on the path to ') + item.of);
+      return S('хоп ' + item.hop, localize('hop ') + item.hop, 'tl-sub', ' title="' + esc(full) + '"');
     }
-    if (item.hopTitle) return S('на пути к ' + item.of, 'on the path to ' + item.of, 'tl-sub');
-    return S('хоп ' + item.hop + ' на пути к ' + item.of, 'hop ' + item.hop + ' on the path to ' + item.of, 'tl-sub');
+    if (item.hopTitle) return S('на пути к ' + item.of, localize('on the path to ') + item.of, 'tl-sub');
+    return S('хоп ' + item.hop + ' на пути к ' + item.of, localize('hop ') + item.hop + localize(' on the path to ') + item.of, 'tl-sub');
   }
   function addrHtml(item) {
     return item.addr ? S(item.addr.ru, item.addr.en, 'tl-addr' + (item.addrMono ? ' mono' : '')) : '';
@@ -443,7 +444,7 @@
     var j = P('sel mv', sel ? rangePath(sel[0], sel[1], HJ) : 'M0 0');
     trs.forEach(function (t, m) { j += P('jit mv' + (overlay ? (m ? ' l2' : ' l1') : ''), jitterPath(t.src, HJ)); });
     return '<div class="tl-tb' + (paused ? ' is-paused' : '') + '">' +
-      '<div class="tl-jrow">' + S('джиттер', 'jitter', 'tl-jlab') + '<div class="tl-jwell" style="height:' + HJ + 'px">' + svg(HJ, j) + '</div></div>' +
+      '<div class="tl-jrow">' + S('джиттер', localize('jitter'), 'tl-jlab') + '<div class="tl-jwell" style="height:' + HJ + 'px">' + svg(HJ, j) + '</div></div>' +
       '<div class="tl-prow"><div class="tl-yax">' + (has ? yLabels(plotMax(trs), H) : '') + '</div>' +
       '<div class="tl-plot' + (o.live ? ' is-live' : '') + '" data-k="' + k + '" style="height:' + H + 'px">' +
       '<div class="tl-clip">' + plotSvg(trs, H, sel, overlay, o.tk) + '</div>' +
@@ -471,16 +472,16 @@
     }
     var v = vals(s)[i], lost = !!setOf(s.loss)[i], part = !lost && !!setOf(s.partial)[i];
     var answered = tr.status === 'unreachable' && s.sentN && s.sentN[i] > 0; // such answers carry no latency
-    var lat = ok(v) ? MS(v, 'v num') : lost || part ? S('нет ответа', 'no reply', 'v') : answered ? S('ответ без задержки', 'answer without latency', 'v') : S('нет данных', 'no data', 'v');
+    var lat = ok(v) ? MS(v, 'v num') : lost || part ? S('нет ответа', localize('no reply'), 'v') : answered ? S('ответ без задержки', localize('answer without latency'), 'v') : S('нет данных', localize('no data'), 'v');
     if (!lost && !part && !ok(v)) return { lat: lat, lk: null, lv: '' };
     var c = countsAt(s, i, lost || part, v);
-    function share(k) { return k == null ? S('часть из ' + c.n, 'some of ' + c.n) : S(k + ' из ' + c.n, k + ' of ' + c.n); }
+    function share(k) { return k == null ? S('часть из ' + c.n, localize('some of ') + c.n) : S(k + ' из ' + c.n, k + localize(' of ') + c.n); }
     return {
       lat: lat,
-      lk: part ? { ru: 'Ответы', en: 'Replies' } : { ru: 'Потери', en: 'Loss' },
+      lk: part ? { ru: 'Ответы', en: localize('Replies') } : { ru: 'Потери', en: localize('Loss') },
       lv: lost ? '<span class="v num">' + mark('loss') + share(c.k) + '</span>'
         : part ? '<span class="v num">' + mark('partial') + share(c.k == null ? null : c.n - c.k) + '</span>'
-        : S(c.k + ' из ' + c.n, c.k + ' of ' + c.n, 'v num'),
+        : S(c.k + ' из ' + c.n, c.k + localize(' of ') + c.n, 'v num'),
     };
   }
   function tipBody(item, i, o) {
@@ -489,9 +490,9 @@
     if (list.length === 1) {
       var c = cellOf(list[0], i);
       if (c.silent) return h + '<div class="tl-tip-s">' + mark(c.mk) + c.silent + '</div>';
-      return h + '<div class="tl-tip-g">' + S('Задержка', 'Latency') + c.lat + (c.lk ? S(c.lk.ru, c.lk.en) + c.lv : '') + '</div>';
+      return h + '<div class="tl-tip-g">' + S('Задержка', localize('Latency')) + c.lat + (c.lk ? S(c.lk.ru, c.lk.en) + c.lv : '') + '</div>';
     }
-    h += '<div class="tl-tip-g g3"><span></span>' + S('задержка', 'latency', 'h') + S('потери', 'loss', 'h');
+    h += '<div class="tl-tip-g g3"><span></span>' + S('задержка', localize('latency'), 'h') + S('потери', localize('loss'), 'h');
     list.forEach(function (tr, k) {
       var c = cellOf(tr, i), p = probeOf(tr.probe);
       h += '<span class="p">' + (m === 'overlay' ? '<i class="tl-key' + (k ? ' k2' : '') + '"></i>' : '') + S(p.ru, p.en) + '</span>';
@@ -538,7 +539,7 @@
       '<span class="tl-sp"></span>' + statsHtml(st, key, o) + '</div>';
   }
   function switchHtml(item, ctx, act) {
-    return '<div class="seg tl-seg" role="group" aria-label="' + esc(L('Тип пробы', 'Probe type')) + '">' + item.tracks.map(function (tr, k) {
+    return '<div class="seg tl-seg" role="group" aria-label="' + esc(L('Тип пробы', localize('Probe type'))) + '">' + item.tracks.map(function (tr, k) {
       var key = ctx.keys[k], p = probeOf(tr.probe), st = WT.statuses[key], e = key === 'error' ? errInfo(tr.src) : null;
       return '<button type="button" data-k="' + k + '" aria-pressed="' + (k === act) + '">' + S(p.ru, p.en) + mark(key) +
         (e ? S(e.status, e.status, 'num') : key === 'loss' ? PCT(ctx.st[k] ? ctx.st[k].lossPct : 0, 'num')
@@ -595,14 +596,14 @@
   function stackHead(rangeMs, win) {
     if (rangeMs) {
       var t = spanText(rangeMs);
-      return '<div class="tl-shead is-sel" role="status">' + RANGE + S('Выделен период', 'Selected period', 'tl-sh-t') +
+      return '<div class="tl-shead is-sel" role="status">' + RANGE + S('Выделен период', localize('Selected period'), 'tl-sh-t') +
         S(t.ru, t.en, 'num tl-sh-r') + S('(' + t.dur.ru + ')', '(' + t.dur.en + ')', 'tl-sh-d') +
-        S('Сводка и цифры таймлайнов посчитаны за этот период', 'The summary and timeline figures are for this period', 'tl-sh-n') +
-        '<button class="btn tl-reset" type="button">' + S('Сбросить', 'Reset') + S('Esc', 'Esc', 'tl-esc') + '</button></div>';
+        S('Сводка и цифры таймлайнов посчитаны за этот период', localize('The summary and timeline figures are for this period'), 'tl-sh-n') +
+        '<button class="btn tl-reset" type="button">' + S('Сбросить', localize('Reset')) + S('Esc', 'Esc', 'tl-esc') + '</button></div>';
     }
     var w = winOf(win);
-    return '<div class="tl-shead"><h2>' + S('Таймлайны', 'Timelines') + '</h2>' + S('окно ' + w.ru + ', ось времени общая', w.en + ' window, shared time axis', 'tl-sh-w') +
-      S('Выделите участок мышью, чтобы посчитать сводку за этот период', 'Drag across a chart to get the summary for that period', 'tl-sh-h') + '</div>';
+    return '<div class="tl-shead"><h2>' + S('Таймлайны', localize('Timelines')) + '</h2>' + S('окно ' + w.ru + ', ось времени общая', w.en + localize(' window, shared time axis'), 'tl-sh-w') +
+      S('Выделите участок мышью, чтобы посчитать сводку за этот период', localize('Drag across a chart to get the summary for that period'), 'tl-sh-h') + '</div>';
   }
   function rangeMsOf(r) { return r ? [msAt(r[0]), msAt(r[1] + 1)] : null; }
   function stackHtml(items, o) {
@@ -1137,14 +1138,14 @@
     for (var x = -16; x < 34; x += 6) hatch += 'M' + x + ' 16L' + (x + 16) + ' 0';
     var sw = function (inner, cls) { return '<span class="lg-sw' + (cls ? ' ' + cls : '') + '"><svg width="32" height="16" viewBox="0 0 32 16" aria-hidden="true">' + inner + '</svg></span>'; };
     var rows = [
-      [sw('<path class="lg-line" d="M2 11L8 9L14 12L20 5L26 8L30 7"/>'), 'Задержка', 'Latency'],
+      [sw('<path class="lg-line" d="M2 11L8 9L14 12L20 5L26 8L30 7"/>'), 'Задержка', localize('Latency')],
       [sw('', 'lg-warn'), th.warn + '-' + th.bad + ' мс', th.warn + '-' + th.bad + ' ms'],
-      [sw('', 'lg-bad'), 'выше ' + th.bad + ' мс', 'over ' + th.bad + ' ms'],
-      [sw('<rect class="lg-loss" x="13" y="0" width="6" height="16"/>'), 'Потеря', 'Loss'],
-      [sw('<rect class="lg-part" x="5" y="11" width="3" height="5"/><rect class="lg-part" x="14" y="11" width="3" height="5"/><rect class="lg-part" x="23" y="11" width="3" height="5"/>'), 'Ответил не на все пробы', 'Answered some probes'],
-      [sw('<path class="lg-hatch" d="' + hatch + '"/>'), 'Не отвечает на пробы этого типа', 'No reply to this probe type'],
-      [sw('<path class="lg-jit" d="M2 10L7 12L12 6L17 11L22 9L27 12L30 8"/>'), 'Джиттер', 'Jitter'],
-      [sw('<rect class="lg-sel" x="8" y="0" width="16" height="16"/><path class="lg-edge" d="M8 0V16M24 0V16"/>'), 'Выделенный период', 'Selected period'],
+      [sw('', 'lg-bad'), 'выше ' + th.bad + ' мс', localize('over ') + th.bad + ' ms'],
+      [sw('<rect class="lg-loss" x="13" y="0" width="6" height="16"/>'), 'Потеря', localize('Loss')],
+      [sw('<rect class="lg-part" x="5" y="11" width="3" height="5"/><rect class="lg-part" x="14" y="11" width="3" height="5"/><rect class="lg-part" x="23" y="11" width="3" height="5"/>'), 'Ответил не на все пробы', localize('Answered some probes')],
+      [sw('<path class="lg-hatch" d="' + hatch + '"/>'), 'Не отвечает на пробы этого типа', localize('No reply to this probe type')],
+      [sw('<path class="lg-jit" d="M2 10L7 12L12 6L17 11L22 9L27 12L30 8"/>'), 'Джиттер', localize('Jitter')],
+      [sw('<rect class="lg-sel" x="8" y="0" width="16" height="16"/><path class="lg-edge" d="M8 0V16M24 0V16"/>'), 'Выделенный период', localize('Selected period')],
     ];
     return '<div class="lg">' + rows.map(function (r) { return '<span class="lg-item">' + r[0] + S(r[1], r[2]) + '</span>'; }).join('') + '</div>';
   }
