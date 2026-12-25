@@ -1,10 +1,11 @@
 Third-party notices for Whilo Trace
 ===================================
 
-Whilo Trace is licensed under either of the Apache License, Version 2.0 or the MIT license, at your
-option: the files LICENSE-APACHE and LICENSE-MIT in the source repository,
-https://github.com/Whilo-Labs/whilo-trace, and in the portable zip. The route map brings in the data
-and code below, each under its own license.
+The new contributions to this fork (https://github.com/varwei/whilo-trace) from the license
+change onward are covered by MITNC-1.1 (LICENSE). Previously released work retains its licenses.
+Upstream Whilo Trace (https://github.com/Whilo-Labs/whilo-trace), copyright (c) 2026 Firat
+Baghirli, remains available under either Apache-2.0 or MIT (LICENSE-APACHE and LICENSE-MIT).
+The route map uses the following data and code under their respective licenses.
 
 1. DB-IP City Lite and ASN Lite, the places database: CC BY 4.0
 2. Natural Earth, the land and the country points: public domain
@@ -28,8 +29,7 @@ data folder.
 License: Creative Commons Attribution 4.0 International (CC BY 4.0),
 https://creativecommons.org/licenses/by/4.0/
 
-The database files are not covered by the license of Whilo Trace: they are under CC BY 4.0, not under
-MIT or Apache-2.0. They are not modified apart from decompression (DB-IP publishes them as .mmdb.gz).
+The database files are covered separately by CC BY 4.0. They are not modified apart from decompression (DB-IP publishes them as .mmdb.gz).
 As section 5 of CC BY 4.0 says, they come as-is, without warranties.
 
 

@@ -26,10 +26,16 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "publisher": "Whilo Labs",
-    "homepage": "https://github.com/Whilo-Labs/whilo-trace",
+    "publisher": "varwei",
+    "homepage": "https://github.com/varwei/whilo-trace",
     "copyright": "Copyright (c) 2026 Firat Baghirli",
-    "license": "MIT OR Apache-2.0",
+    "license": "LicenseRef-MITNC-1.1",
+    "resources": {
+      "../LICENSE": "LICENSE",
+      "../LICENSE-MIT": "LICENSE-MIT",
+      "../LICENSE-APACHE": "LICENSE-APACHE",
+      "../THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt"
+    },
     "category": "Utility",
     "shortDescription": "Network path monitor: per-hop loss and latency",
     "longDescription": "Watch the network path to several hosts at once: per-hop loss and latency in real time, a timeline from 5 minutes to 24 hours, local history and a report for your ISP.",

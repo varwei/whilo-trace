@@ -149,7 +149,7 @@
     "Remove downloaded": "删除已下载的数据",
     "IP Geolocation by DB-IP (db-ip.com), CC BY 4.0; land: Natural Earth": "IP 地理位置由 DB-IP (db-ip.com) 提供，CC BY 4.0，陆地数据来自 Natural Earth",
     "About": "关于",
-    "Whilo Labs. Open source, MIT or Apache-2.0 license": "Whilo Labs 开源软件，采用 MIT 或 Apache-2.0 许可证",
+    "Based on Whilo Labs. Fork contributions under MITNC-1.1": "基于 Whilo Labs 原版，本分支新增贡献采用 MITNC-1.1 许可证",
     "License": "许可证",
     "Code signing policy": "代码签名政策",
     "Add target": "添加目标",
