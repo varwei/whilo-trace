@@ -848,7 +848,7 @@ footer {{ margin-top: 28px; color: #8a92a3; font-size: 12px; }}
         to_word = w.to,
         to = format_time(d.to_ms, d.tz_offset_min),
         tz = tz,
-        dur = fmt_duration(d.to_ms - d.from_ms, ru),
+        dur = fmt_duration(d.to_ms - d.from_ms, d.lang),
         rounds = rounds_all,
         rounds_word = w.rounds,
         generated = w.generated,
@@ -1175,12 +1175,17 @@ fn ms_in(v: Option<f64>, ru: bool) -> String {
     }
 }
 
-fn fmt_duration(ms: i64, ru: bool) -> String {
+fn fmt_duration(ms: i64, lang: &str) -> String {
+    let (seconds, minutes, hours) = match lang {
+        "zh-CN" => ("秒", "分钟", "小时"),
+        "ru" => ("с", "мин", "ч"),
+        _ => ("s", "min", "h"),
+    };
     let s = ms / 1000;
     match s {
-        s if s < 120 => format!("{s} {}", pick(ru, "с", "s")),
-        s if s < 7200 => format!("{} {}", (s + 30) / 60, pick(ru, "мин", "min")),
-        s => format!("{} {}", num(s as f64 / 3600.0, 1, ru), pick(ru, "ч", "h")),
+        s if s < 120 => format!("{s} {seconds}"),
+        s if s < 7200 => format!("{} {minutes}", (s + 30) / 60),
+        s => format!("{} {hours}", num(s as f64 / 3600.0, 1, lang == "ru")),
     }
 }
 
@@ -1273,7 +1278,9 @@ mod tests {
     fn russian_numbers_use_a_decimal_comma() {
         assert_eq!(ms_in(Some(2.26), true), "2,3 мс");
         assert_eq!(ms_in(Some(2.26), false), "2.3 ms");
-        assert_eq!(fmt_duration(5_400_000, true), "90 мин");
-        assert_eq!(fmt_duration(9_000_000, true), "2,5 ч");
+        assert_eq!(fmt_duration(600_000, "zh-CN"), "10 分钟");
+        assert_eq!(fmt_duration(9_000_000, "zh-CN"), "2.5 小时");
+        assert_eq!(fmt_duration(5_400_000, "ru"), "90 мин");
+        assert_eq!(fmt_duration(9_000_000, "ru"), "2,5 ч");
     }
 }
