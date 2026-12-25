@@ -115,6 +115,40 @@ CREATE TABLE IF NOT EXISTS hops (
 ";
 
 #[test]
+fn quality_streams_are_isolated_and_share_retention() {
+    let mut store = memory();
+    let a = store.add_target("a").unwrap();
+    let b = store.add_target("b").unwrap();
+    for id in [a, b] {
+        for stream in ["tcp", "udp"] {
+            store
+                .save_quality(id, stream, &[(10, stream.into()), (20, "later".into())])
+                .unwrap();
+        }
+    }
+    store
+        .save_quality(a, "tcp", &[(10, "updated".into())])
+        .unwrap();
+    assert_eq!(
+        store.quality_window(a, "tcp", 10, 20).unwrap(),
+        [(10, "updated".into())]
+    );
+    assert_eq!(
+        store.quality_window(a, "udp", 10, 20).unwrap(),
+        [(10, "udp".into())]
+    );
+    assert_eq!(
+        store.quality_window(b, "tcp", 10, 20).unwrap(),
+        [(10, "tcp".into())]
+    );
+    assert_eq!(store.prune_before(20, 2).unwrap(), 2);
+    assert_eq!(store.prune_before(20, 10).unwrap(), 2);
+    assert_eq!(store.quality_window(a, "tcp", 0, 21).unwrap().len(), 1);
+    store.clear_history().unwrap();
+    assert!(store.quality_streams(a).unwrap().is_empty());
+}
+
+#[test]
 fn migrates_an_old_database_without_losing_history() {
     let db = TempDb::new("migrate");
     {

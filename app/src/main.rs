@@ -9,6 +9,7 @@ mod contract;
 mod errlog;
 mod geo;
 mod newver;
+mod quality;
 mod tray;
 
 use contract::{
@@ -2385,6 +2386,10 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             snapshot,
             measure_echo,
+            quality::quality_targets,
+            quality::quality_read,
+            quality::quality_collect,
+            quality::quality_import,
             add_target,
             remove_target,
             set_paused,
