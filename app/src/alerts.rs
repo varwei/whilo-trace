@@ -172,30 +172,37 @@ fn hop_at(h: &Hop) -> String {
 
 /// Title and text of the notification, in the interface language.
 pub fn text(host: &str, change: Change, cond: &Condition, lang: &str) -> (String, String) {
-    let en = lang == "en";
-    let pair = |ru: String, en_: String| if en { en_ } else { ru };
+    let pick = |ru: String, en: String, zh: String| match lang {
+        "zh-CN" => zh,
+        "en" => en,
+        _ => ru,
+    };
     let mins = |ms: i64| ((ms + 30_000) / 60_000).max(1);
     match (change, cond) {
         (Change::WentDown, Condition::Down { for_ms, last }) => {
             let min = (for_ms / 60_000).max(1);
             let where_ = match last {
-                Some(h) => pair(
+                Some(h) => pick(
                     format!(" Последним ответил хоп {}.", hop_at(h)),
                     format!(" The last to answer was hop {}.", hop_at(h)),
+                    format!("最后响应的跳点为 {}。", hop_at(h)),
                 ),
-                None => pair(
+                None => pick(
                     " Не отвечает уже первый хоп: проблема рядом с вами.".into(),
                     " Not even the first hop answers: the trouble is close to you.".into(),
+                    "第一跳就没有响应，问题可能出在本地网络附近。".into(),
                 ),
             };
             (
-                pair(
+                pick(
                     format!("{host}: не отвечает"),
                     format!("{host}: not answering"),
+                    format!("{host}：无响应"),
                 ),
-                pair(
+                pick(
                     format!("Нет ответа {min} мин.{where_}"),
                     format!("No answer for {min} min.{where_}"),
+                    format!("已连续 {min} 分钟无响应。{where_}"),
                 ),
             )
         }
@@ -208,13 +215,15 @@ pub fn text(host: &str, change: Change, cond: &Condition, lang: &str) -> (String
             },
         ) => {
             let where_ = match origin {
-                Some(h) => pair(
+                Some(h) => pick(
                     format!(" Начинаются на хопе {}.", hop_at(h)),
                     format!(" The loss starts at hop {}.", hop_at(h)),
+                    format!("丢包始于跳点 {}。", hop_at(h)),
                 ),
-                None => pair(
+                None => pick(
                     " Где начинаются, по хопам не видно.".into(),
                     " Where it starts cannot be told from the hops.".into(),
+                    "无法确定丢包起点。".into(),
                 ),
             };
             // Right after a start or an outage the loss counts over a single minute.
@@ -229,39 +238,56 @@ pub fn text(host: &str, change: Change, cond: &Condition, lang: &str) -> (String
                 ),
             };
             (
-                pair(
+                pick(
                     format!("{host}: потери {pct:.0} %"),
                     format!("{host}: loss {pct:.0}%"),
+                    format!("{host}：丢包率 {pct:.0}%"),
                 ),
-                pair(
+                pick(
                     format!("Потери до цели {pct:.0} % {span_ru}{where_}"),
                     format!("{pct:.0}% of the probes to it were lost {span_en}{where_}"),
+                    format!(
+                        "过去 {} 分钟到目标的丢包率为 {pct:.0}%。{where_}",
+                        mins(*span_ms)
+                    ),
                 ),
             )
         }
         (Change::Answers, _) => (
-            pair(
+            pick(
                 format!("{host}: снова отвечает"),
                 format!("{host}: answers again"),
+                format!("{host}：恢复响应"),
             ),
-            pair(
+            pick(
                 "Связь с целью восстановилась.".into(),
                 "The connection to it is back.".into(),
+                "与目标的连接已恢复。".into(),
             ),
         ),
         (Change::LossGone, _) => (
-            pair(
+            pick(
                 format!("{host}: потери прошли"),
                 format!("{host}: loss is over"),
+                format!("{host}：丢包已停止"),
             ),
-            pair(
+            pick(
                 "Пробы до цели снова доходят.".into(),
                 "The probes to it get through again.".into(),
+                "探测包已能正常到达目标。".into(),
             ),
         ),
         (Change::WentDown, _) | (Change::Lossy, _) => (
-            pair(format!("{host}: сбой"), format!("{host}: trouble")),
-            pair("У цели сбой.".into(), "The destination has trouble.".into()),
+            pick(
+                format!("{host}: сбой"),
+                format!("{host}: trouble"),
+                format!("{host}：异常"),
+            ),
+            pick(
+                "У цели сбой.".into(),
+                "The destination has trouble.".into(),
+                "目标出现异常。".into(),
+            ),
         ),
     }
 }
@@ -495,6 +521,12 @@ mod tests {
         assert_eq!(
             b,
             "18% of the probes to it were lost over the last 2 min. The loss starts at hop 7 (10.0.0.7)."
+        );
+        let (title, body) = text("example.com", Change::Lossy, &loss, "zh-CN");
+        assert_eq!(title, "example.com：丢包率 18%");
+        assert_eq!(
+            body,
+            "过去 2 分钟到目标的丢包率为 18%。丢包始于跳点 7 (10.0.0.7)。"
         );
         // Right after a start: one minute, said as words.
         let short = Condition::Loss {

@@ -47,26 +47,30 @@ pub fn page_shown<R: Runtime>(app: &AppHandle<R>, shown: bool) {
     let _ = (app, shown);
 }
 
+struct TrayItems<R: Runtime> {
+    open: MenuItem<R>,
+    quit: MenuItem<R>,
+}
+
+fn labels(lang: &str) -> (&'static str, &'static str) {
+    match lang {
+        "zh-CN" => ("打开 Whilo Trace", "退出"),
+        "en" => ("Open Whilo Trace", "Quit"),
+        _ => ("Открыть Whilo Trace", "Выйти"),
+    }
+}
+
+pub fn set_language<R: Runtime>(app: &AppHandle<R>, lang: &str) {
+    let items = app.state::<TrayItems<R>>();
+    let (open, quit) = labels(lang);
+    let _ = items.open.set_text(open);
+    let _ = items.quit.set_text(quit);
+}
+
 pub fn build<R: Runtime>(app: &tauri::App<R>, lang: &str) -> tauri::Result<()> {
-    let en = lang == "en";
-    let open = MenuItem::with_id(
-        app,
-        "open",
-        if en {
-            "Open Whilo Trace"
-        } else {
-            "Открыть Whilo Trace"
-        },
-        true,
-        None::<&str>,
-    )?;
-    let quit = MenuItem::with_id(
-        app,
-        "quit",
-        if en { "Quit" } else { "Выйти" },
-        true,
-        None::<&str>,
-    )?;
+    let (open_text, quit_text) = labels(lang);
+    let open = MenuItem::with_id(app, "open", open_text, true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", quit_text, true, None::<&str>)?;
     let separator = PredefinedMenuItem::separator(app)?;
     let menu = Menu::with_items(app, &[&open, &separator, &quit])?;
     let mut tray = TrayIconBuilder::with_id(ID)
@@ -92,6 +96,7 @@ pub fn build<R: Runtime>(app: &tauri::App<R>, lang: &str) -> tauri::Result<()> {
         tray = tray.icon(icon.clone());
     }
     tray.build(app)?;
+    app.manage(TrayItems { open, quit });
     Ok(())
 }
 
@@ -126,11 +131,13 @@ fn of_targets(n: usize) -> &'static str {
 
 /// The tooltip of the icon: how many targets, and at how many of them there is trouble.
 pub fn tooltip(alerts: usize, targets: usize, lang: &str) -> String {
-    match (alerts, lang == "en") {
-        (0, true) => format!("Whilo Trace: {targets} targets"),
-        (0, false) => format!("Whilo Trace, целей: {targets}"),
-        (a, true) => format!("Whilo Trace: trouble at {a} of {targets} targets"),
-        (a, false) => format!(
+    match (alerts, lang) {
+        (0, "zh-CN") => format!("Whilo Trace：{targets} 个目标"),
+        (a, "zh-CN") => format!("Whilo Trace：{targets} 个目标中有 {a} 个异常"),
+        (0, "en") => format!("Whilo Trace: {targets} targets"),
+        (0, _) => format!("Whilo Trace, целей: {targets}"),
+        (a, "en") => format!("Whilo Trace: trouble at {a} of {targets} targets"),
+        (a, _) => format!(
             "Whilo Trace: сбой у {a} из {targets} {}",
             of_targets(targets)
         ),

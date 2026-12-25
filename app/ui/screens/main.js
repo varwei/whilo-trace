@@ -9,8 +9,9 @@
 // the strip and the past bar follow Live.onData themselves. Error texts come from HE.errorInfo.
 (function () {
   'use strict';
+  var localize = window.WTLocalize;
   var WT = window.WT, Live = window.Live, API = window.API;
-  var EN = document.documentElement.dataset.lang === 'en';
+  var EN = document.documentElement.dataset.lang !== 'ru';
   var HOLD_MS = 5000;   // how long a new order waits for the data to confirm it (the summary and the stack do the same)
   var RETRY_MS = 3000;  // a snapshot that did not come is asked again after this
   var SLOW_MS = 5000;   // the first snapshot still not in: the calm message instead of an empty window
@@ -43,12 +44,12 @@
   /* ---------- error texts: one place for every part (HE.errorInfo) ---------- */
   // Ours stand in only while the history part has no text for a code (the same words). [ru, en]: status, text.
   var OWN_ERR = {
-    core_unavailable: [['нет данных', 'No data'], ['Данные пока не пришли. Whilo Trace пробует снова.', 'The data has not come in yet. Whilo Trace keeps trying.']],
-    no_such_target: [['цели уже нет', 'Target is gone'], ['Этой цели уже нет.', 'This target is gone.']],
-    no_such_hop: [['хопа нет в трассе', 'Hop not in the trace'], ['Этого хопа нет в трассе или у него нет адреса.', 'This hop is not in the trace or has no address.']],
-    not_implemented: [['не работает в этой сборке', 'Not in this build'], ['Это пока не работает в этой сборке.', 'This does not work in this build yet.']],
-    db: [['ошибка истории', 'History error'], ['Не удалось прочитать или записать историю.', 'Could not read or write the history.']],
-    io: [['системная ошибка', 'System error'], ['Системная ошибка.', 'System error.']],
+    core_unavailable: [['нет данных', localize('No data')], ['Данные пока не пришли. Whilo Trace пробует снова.', localize('The data has not come in yet. Whilo Trace keeps trying.')]],
+    no_such_target: [['цели уже нет', localize('Target is gone')], ['Этой цели уже нет.', localize('This target is gone.')]],
+    no_such_hop: [['хопа нет в трассе', localize('Hop not in the trace')], ['Этого хопа нет в трассе или у него нет адреса.', localize('This hop is not in the trace or has no address.')]],
+    not_implemented: [['не работает в этой сборке', localize('Not in this build')], ['Это пока не работает в этой сборке.', localize('This does not work in this build yet.')]],
+    db: [['ошибка истории', localize('History error')], ['Не удалось прочитать или записать историю.', localize('Could not read or write the history.')]],
+    io: [['системная ошибка', localize('System error')], ['Системная ошибка.', localize('System error.')]],
   };
   function inLang(v) { return Array.isArray(v) ? v[EN ? 1 : 0] || '' : typeof v === 'string' ? v : ''; }
   // { code, status, text } in the interface language. en: the English of the same (for data-en); the history part
@@ -106,7 +107,7 @@
     return {
       tg: tg, hp: hp,
       ru: tg + ' ' + plural(tg, 'цель', 'цели', 'целей') + (hp ? ', ' + hp + ' ' + plural(hp, 'хоп', 'хопа', 'хопов') : ''),
-      en: tg + ' target' + (tg === 1 ? '' : 's') + (hp ? ', ' + hp + ' hop' + (hp === 1 ? '' : 's') : ''),
+      en: tg + (tg === 1 ? localize(' target') : localize(' targets')) + (hp ? ', ' + hp + (hp === 1 ? localize(' hop') : localize(' hops')) : ''),
     };
   }
   // A new order from the summary or the stack: the other list takes it, the core saves it (set_order),
@@ -216,7 +217,7 @@
       linesOf(c.dataset.id).forEach(function (lid, k) {
         var t = BY[lid], lab = trackLabel(c, k), st = lab && $('.tl-status', lab), chip = lab && $('.scr-pz', lab);
         var own = lab && $('.tl-pz', lab), want = !!(t && t.paused && st && !own);
-        if (want && !chip) st.insertAdjacentHTML('afterend', '<span class="chip scr-pz">' + T('пауза', 'paused') + '</span>');
+        if (want && !chip) st.insertAdjacentHTML('afterend', '<span class="chip scr-pz">' + T('пауза', localize('paused')) + '</span>');
         else if (chip && !want) chip.remove();
       });
     });
@@ -353,16 +354,16 @@
   // A failed action (pause, removal, unpin, order) or data that no longer comes: a short neutral line.
   var NOTE = null, noteT = 0;
   var DID = {
-    pause: ['Не удалось поставить на паузу', 'Could not pause'],
-    resume: ['Не удалось продолжить опрос', 'Could not resume probing'],
-    remove_target: ['Не удалось убрать цель', 'Could not remove the target'],
-    unpin_hop: ['Не удалось убрать хоп с главного экрана', 'Could not unpin the hop from the main screen'],
-    set_order: ['Не удалось сохранить порядок', 'Could not save the order'],
+    pause: ['Не удалось поставить на паузу', localize('Could not pause')],
+    resume: ['Не удалось продолжить опрос', localize('Could not resume probing')],
+    remove_target: ['Не удалось убрать цель', localize('Could not remove the target')],
+    unpin_hop: ['Не удалось убрать хоп с главного экрана', localize('Could not unpin the hop from the main screen')],
+    set_order: ['Не удалось сохранить порядок', localize('Could not save the order')],
   };
   function failed(cmd, err, rowId) {
-    console.error(cmd + ' failed', err);
+    console.error(cmd + localize(' failed'), err);
     var t = BY[rowId], key = cmd === 'set_paused' ? (t && t.paused ? 'resume' : 'pause') : cmd;
-    var did = DID[key] || ['Не удалось выполнить действие', 'The action failed'];
+    var did = DID[key] || ['Не удалось выполнить действие', localize('The action failed')];
     var e = errInfo(err, t ? { host: t.host, probe: t.probe, interval: t.interval } : null);
     NOTE = { ru: did[0] + '.' + (e.text && !EN ? ' ' + e.text : ''), en: did[1] + '.' + (e.en.text ? ' ' + e.en.text : '') };
     clearTimeout(noteT);
@@ -383,16 +384,16 @@
   function updHtml() {
     var s = WT.settings || {};
     var btn = function (act, ru, en) { return '<button type="button" class="wts-link" data-act="' + act + '">' + T(ru, en) + '</button>'; };
-    if (WT.update) return '<span class="wts-item scr-upd">' + T('Вышла версия ' + WT.update, 'Version ' + WT.update + ' is out') + ' ' + btn('upd-open', 'Открыть', 'Open') + '</span>';
+    if (WT.update) return '<span class="wts-item scr-upd">' + T('Вышла версия ' + WT.update, localize('Version ') + WT.update + localize(' is out')) + ' ' + btn('upd-open', 'Открыть', localize('Open')) + '</span>';
     var upd = s.updateCheck == null, geo = s.geoCheck == null, q;
     if (!upd && !geo) return '';
     if (upd && geo) q = ['Сообщать о новых версиях и проверять новую базу мест? Не чаще раза в день программа спросит GitHub и db-ip.com.',
-      'Tell you about new versions and check for a new places database? At most once a day the app asks GitHub and db-ip.com.'];
-    else if (upd) q = ['Сообщать о новых версиях? Раз в день программа спросит GitHub.', 'Tell you about new versions? Once a day the app asks GitHub.'];
+      localize('Tell you about new versions and check for a new places database? At most once a day the app asks GitHub and db-ip.com.')];
+    else if (upd) q = ['Сообщать о новых версиях? Раз в день программа спросит GitHub.', localize('Tell you about new versions? Once a day the app asks GitHub.')];
     else q = ['Проверять новую базу мест для карты? Не чаще раза в день программа спросит db-ip.com.',
-      'Check for a new places database for the map? At most once a day the app asks db-ip.com.'];
+      localize('Check for a new places database for the map? At most once a day the app asks db-ip.com.')];
     return '<span class="wts-item scr-upd"><span class="scr-upd-q" title="' + esc(L(q[0], q[1])) + '" data-en="' + esc(q[1]) + '">' + esc(L(q[0], q[1])) + '</span>' +
-      btn('upd-yes', 'Да', 'Yes') + btn('upd-no', 'Нет', 'No') + '</span>';
+      btn('upd-yes', 'Да', localize('Yes')) + btn('upd-no', 'Нет', localize('No')) + '</span>';
   }
   function statusHtml() {
     var c = counts(), by = {}, order = [];
@@ -407,21 +408,21 @@
     });
     var pps = WT.ratePps || 0, shown = pps ? WT.fmt(pps) : '0'; // as WT.fmt: whole from 10, one decimal below
     var ppsRu = shown + ' ' + (shown.indexOf(',') < 0 ? plural(parseInt(shown, 10), 'пакет', 'пакета', 'пакетов') : 'пакета') + '/с';
-    var ppsEn = (pps >= 10 || !pps ? String(Math.round(pps)) : pps.toFixed(1)) + ' packets/s';
-    var left = c.tg || c.hp ? T(c.ru + ' на экране', c.en + ' on screen') : T('Целей пока нет', 'No targets yet');
-    var probes = order.length ? '<span class="wts-item scr-probes">' + T('пробы', 'probes') + order.map(function (lb) {
+    var ppsEn = (pps >= 10 || !pps ? String(Math.round(pps)) : pps.toFixed(1)) + localize(' packets/s');
+    var left = c.tg || c.hp ? T(c.ru + ' на экране', c.en + localize(' on screen')) : T('Целей пока нет', localize('No targets yet'));
+    var probes = order.length ? '<span class="wts-item scr-probes">' + T('пробы', localize('probes')) + order.map(function (lb) {
       return '<span class="chip">' + T(lb, lb) + '</span>' + T(String(by[lb]), String(by[lb]), 'num n');
     }).join('') + '</span>' : '';
     var cap = WT.rateCap || 0, skipped = WT.roundsSkipped || 0;
     // Rounds over the ceiling of all targets were skipped in the last minute: say so, they are gaps, not loss.
     var capped = skipped > 0 && cap ? '<span class="wts-item scr-cap has-tip" tabindex="0">' +
-      T('потолок ' + cap + ' ' + plural(cap, 'пакет', 'пакета', 'пакетов') + '/с: часть раундов пропущена', 'ceiling ' + cap + ' packets/s: some rounds skipped') +
+      T('потолок ' + cap + ' ' + plural(cap, 'пакет', 'пакета', 'пакетов') + '/с: часть раундов пропущена', localize('ceiling ') + cap + localize(' packets/s: some rounds skipped')) +
       '<span class="wth-tip to-right up" role="tooltip">' + T('За последнюю минуту не отправлено ' + skipped + ' ' + plural(skipped, 'раунд', 'раунда', 'раундов') + ', чтобы не перегрузить сеть. На графиках это пропуски, а не потери. Потолок меняется в настройках.',
-        'In the last minute ' + skipped + (skipped === 1 ? ' round was' : ' rounds were') + ' not sent so as not to flood the network. They are gaps on the charts, not loss. The ceiling is in the settings.') + '</span></span>' : '';
+        localize('In the last minute ') + skipped + (skipped === 1 ? localize(' round was') : localize(' rounds were')) + localize(' not sent so as not to flood the network. They are gaps on the charts, not loss. The ceiling is in the settings.')) + '</span></span>' : '';
     return '<footer class="wts"><span class="wts-item num">' + left + '</span>' + noteHtml() + updHtml() + probes + capped +
       '<span class="wts-item wts-right num has-tip" tabindex="0">' + T(ppsRu, ppsEn) +
       '<span class="wth-tip to-right up" role="tooltip">' + T('Сколько пакетов в секунду ушло от всех целей за последние 10 секунд: по пакету на хоп за раунд. Цель, которая не отвечает, шлет пробы чуть дальше последнего ответившего узла и раз в минуту на всю глубину. Все цели вместе не шлют больше ' + (cap || 50) + ' пакетов в секунду, это меняется в настройках.',
-        'Packets per second sent by all targets over the last 10 seconds: one packet per hop per round. A target that does not answer probes a little past the last node that answered, and the full depth once a minute. All targets together send at most ' + (cap || 50) + ' packets a second; the settings change that.') + '</span></span></footer>';
+        localize('Packets per second sent by all targets over the last 10 seconds: one packet per hop per round. A target that does not answer probes a little past the last node that answered, and the full depth once a minute. All targets together send at most ') + (cap || 50) + localize(' packets a second; the settings change that.')) + '</span></span></footer>';
   }
   // Patched in place (not rewritten), so the hint under the pointer and the focus stay.
   function patch(to, from) {

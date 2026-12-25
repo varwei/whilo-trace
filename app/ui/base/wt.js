@@ -2,6 +2,7 @@
 // The data comes from base/live.js: the Rust core in the app, base/mock.js in a plain browser.
 // Both fill WT through WT.apply(snapshot); the snapshot format is described in docs/ui-contract.md.
 (function () {
+  var localize = window.WTLocalize;
   function rng(seed) {
     var s = seed >>> 0;
     return function () {
@@ -36,24 +37,24 @@
   // Neutral status names; the explanation lives only in the hint (tooltip). {probe} is the probe type.
   // hint_target_* replaces the hint at the target itself, where there are no hops after it.
   var statuses = {
-    ok: { ru: 'в норме', en: 'OK', hint_ru: 'Отвечает на все пробы, потерь нет.', hint_en: 'Answers every probe, no loss.' },
-    loss: { ru: 'потери', en: 'Loss', hint_ru: 'Пробы теряются, и потери продолжаются на хопах дальше по пути.', hint_en: 'Probes are lost and the loss carries on to later hops.',
-      hint_target_ru: 'Часть проб до цели теряется.', hint_target_en: 'Some probes to the target are lost.' },
-    partial: { ru: 'отвечает не на все пробы', en: 'Answers some probes',
+    ok: { ru: 'в норме', en: localize('OK'), hint_ru: 'Отвечает на все пробы, потерь нет.', hint_en: localize('Answers every probe, no loss.') },
+    loss: { ru: 'потери', en: localize('Loss'), hint_ru: 'Пробы теряются, и потери продолжаются на хопах дальше по пути.', hint_en: localize('Probes are lost and the loss carries on to later hops.'),
+      hint_target_ru: 'Часть проб до цели теряется.', hint_target_en: localize('Some probes to the target are lost.') },
+    partial: { ru: 'отвечает не на все пробы', en: localize('Answers some probes'),
       hint_ru: 'Узел сам отвечает не на все пробы, а хопы дальше отвечают чаще. Обычно так узел ограничивает свои ответы.',
-      hint_en: 'The node answers only some probes while later hops answer more of them. Usually the node limits its own replies.' },
-    silent: { ru: 'не отвечает на {probe}', en: 'No reply to {probe}',
+      hint_en: localize('The node answers only some probes while later hops answer more of them. Usually the node limits its own replies.') },
+    silent: { ru: 'не отвечает на {probe}', en: localize('No reply to {probe}'),
       hint_ru: 'Узел не отвечает на пробы этого типа, но хопы дальше отвечают: трафик через него проходит.',
-      hint_en: 'The node does not answer probes of this type, but later hops do: traffic passes through it.' },
-    noreply: { ru: 'нет ответа', en: 'No reply', hint_ru: 'Не отвечает ни этот узел, ни узлы дальше.', hint_en: 'Neither this node nor anything after it answers.',
-      hint_target_ru: 'Цель не отвечает на пробы.', hint_target_en: 'The target does not answer the probes.' },
-    unreachable: { ru: 'сообщает, что цель недоступна', en: 'Says the destination is unreachable',
+      hint_en: localize('The node does not answer probes of this type, but later hops do: traffic passes through it.') },
+    noreply: { ru: 'нет ответа', en: localize('No reply'), hint_ru: 'Не отвечает ни этот узел, ни узлы дальше.', hint_en: localize('Neither this node nor anything after it answers.'),
+      hint_target_ru: 'Цель не отвечает на пробы.', hint_target_en: localize('The target does not answer the probes.') },
+    unreachable: { ru: 'сообщает, что цель недоступна', en: localize('Says the destination is unreachable'),
       hint_ru: 'Узел отвечает, что не может доставить пробы до цели: путь к цели на нем обрывается.',
-      hint_en: 'The node answers that it cannot deliver the probes to the destination: the path to it ends here.' },
-    origin: { ru: 'потери начинаются здесь', en: 'Loss starts here' },
+      hint_en: localize('The node answers that it cannot deliver the probes to the destination: the path to it ends here.') },
+    origin: { ru: 'потери начинаются здесь', en: localize('Loss starts here') },
   };
 
-  var windows = [['5m', '5 мин', '5 min'], ['10m', '10 мин', '10 min'], ['30m', '30 мин', '30 min'], ['1h', '1 ч', '1 h'], ['6h', '6 ч', '6 h'], ['24h', '24 ч', '24 h']];
+  var windows = [['5m', '5 мин', localize('5 min')], ['10m', '10 мин', localize('10 min')], ['30m', '30 мин', localize('30 min')], ['1h', '1 ч', localize('1 h')], ['6h', '6 ч', localize('6 h')], ['24h', '24 ч', localize('24 h')]];
   var WINDOW_S = { '5m': 300, '10m': 600, '30m': 1800, '1h': 3600, '6h': 21600, '24h': 86400 };
   var intervals = [0.5, 1, 2.5, 5, 10, 30, 60]; // seconds, default 2.5
 
@@ -130,7 +131,7 @@
   function fmt(n) { return n >= 10 ? String(Math.round(n)) : n.toFixed(1).replace('.', ','); }
   // The number of a loss share in a sentence: a tiny share does not read as 0, one just under all does not read as 100.
   function lossNum(n, en) {
-    var s = n > 0 && n < 0.05 ? (en ? 'under 0,1' : 'меньше 0,1')
+    var s = n > 0 && n < 0.05 ? (en ? localize('under 0,1') : 'меньше 0,1')
       : n >= 99.5 && n < 100 ? (Math.floor(n * 10) / 10).toFixed(1).replace('.', ',') : n ? fmt(n) : '0';
     return en ? s.replace(',', '.') : s;
   }
@@ -151,17 +152,17 @@
   }
   function joinAnd(list, en) {
     if (list.length < 2) return list.join('');
-    return list.slice(0, -1).join(', ') + (en ? ' and ' : ' и ') + list[list.length - 1];
+    return list.slice(0, -1).join(', ') + (en ? localize(' and ') : ' и ') + list[list.length - 1];
   }
   // The finding of a group: { ru, en }.
   function sharedText(g) {
     var hosts = g.items.map(function (i) { return i.host; });
     var ttls = g.items.map(function (i) { return i.ttl; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
     var hopRu = ttls.length === 1 ? 'хоп ' + ttls[0] : 'хопы ' + joinAnd(ttls.map(String), false);
-    var hopEn = ttls.length === 1 ? 'hop ' + ttls[0] : 'hops ' + joinAnd(ttls.map(String), true);
+    var hopEn = ttls.length === 1 ? localize('hop ') + ttls[0] : localize('hops ') + joinAnd(ttls.map(String), true);
     return {
       ru: 'Потери у ' + joinAnd(hosts, false) + ' начинаются на одном роутере ' + g.addr + ' (' + hopRu + '): скорее всего, проблема на нем или перед ним.',
-      en: 'Loss to ' + joinAnd(hosts, true) + ' starts at the same router ' + g.addr + ' (' + hopEn + '): the trouble is most likely there or before it.',
+      en: localize('Loss to ') + joinAnd(hosts, true) + localize(' starts at the same router ') + g.addr + ' (' + hopEn + localize('): the trouble is most likely there or before it.'),
     };
   }
   // The window or the picked period of a target row, as the summary shows it.

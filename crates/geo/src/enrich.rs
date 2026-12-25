@@ -59,6 +59,7 @@ pub struct HopGeo {
     pub cc: Option<String>,
     pub country_en: Option<String>,
     pub country_ru: Option<String>,
+    pub country_zh: Option<String>,
     /// The point the source gave, kept even when the check finds it impossible.
     pub lat: Option<f64>,
     pub lon: Option<f64>,
@@ -86,6 +87,7 @@ pub struct Home {
     pub cc: Option<String>,
     pub country_en: Option<String>,
     pub country_ru: Option<String>,
+    pub country_zh: Option<String>,
     /// The user put it there; a manual home has no names.
     pub manual: bool,
     /// The hop it was taken from.
@@ -138,6 +140,7 @@ pub fn enrich(
         cc: named.and_then(|g| g.cc.clone()),
         country_en: named.and_then(|g| g.country_en.clone()),
         country_ru: named.and_then(|g| g.country_ru.clone()),
+        country_zh: named.and_then(|g| g.country_zh.clone()),
         manual: manual_home.is_some(),
         ttl: from.map(|i| hops[i].ttl),
     };
@@ -200,6 +203,7 @@ fn place(
         cc: rec.cc,
         country_en: rec.country_en,
         country_ru: rec.country_ru,
+        country_zh: rec.country_zh,
         asn: rec.asn,
         as_org: rec.as_org,
         ..HopGeo::default()
@@ -314,6 +318,7 @@ mod tests {
             cc: Some(cc.into()),
             country_en: Some(en.into()),
             country_ru: Some(ru.into()),
+            country_zh: None,
             lat: Some(lat),
             lon: Some(lon),
             asn: Some(64500),
@@ -337,6 +342,7 @@ mod tests {
             cc: Some("BG".into()),
             country_en: Some("Bulgaria".into()),
             country_ru: Some("Болгария".into()),
+            country_zh: None,
             lat: Some(42.7339),
             lon: Some(25.4858),
             asn: Some(64503),
@@ -437,6 +443,7 @@ mod tests {
                 cc: Some("AZ".into()),
                 country_en: Some("Azerbaijan".into()),
                 country_ru: Some("Азербайджан".into()),
+                country_zh: None,
                 manual: false,
                 ttl: Some(3),
             })
@@ -598,6 +605,7 @@ mod tests {
                 cc: None,
                 country_en: None,
                 country_ru: None,
+                country_zh: None,
                 manual: true,
                 ttl: None,
             })

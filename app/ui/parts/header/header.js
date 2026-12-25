@@ -12,12 +12,13 @@
 // Texts are written in the current language and carry data-en.
 (function () {
   'use strict';
+  var localize = window.WTLocalize;
   var WT = window.WT;
   var BASE = new URL('../../base/', document.currentScript.src).href;
   var DEFAULT_IV = 2.5; // seconds, interval of a new target
 
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-  function isEn() { return document.documentElement.lang === 'en'; }
+  function isEn() { return document.documentElement.lang !== 'ru'; }
   function L(ru, en) { return isEn() ? en : ru; }
   function T(ru, en, cls) { return '<span' + (cls ? ' class="' + cls + '"' : '') + ' data-en="' + esc(en) + '">' + esc(L(ru, en)) + '</span>'; }
   function A(name, ru, en) { return ' ' + name + '="' + esc(L(ru, en)) + '" data-en-' + name + '="' + esc(en) + '"'; }
@@ -76,7 +77,7 @@
     return w || settings().window || '10m';
   }
   function curTheme() { var t = document.documentElement.dataset.theme; return t === 'light' || t === 'dark' ? t : 'system'; }
-  function curLang() { return isEn() ? 'en' : 'ru'; }
+  function curLang() { return document.documentElement.lang; }
 
   // Swatches of the timeline marks: a small chart well (--well) with the same mark as on the chart.
   function sw(kind) {
@@ -99,17 +100,17 @@
   function legend() {
     var st = WT.statuses, th = thresholds(), a = th.warn, b = th.bad;
     var silentRu = st.silent.ru.replace('{probe}', 'пробы этого типа');
-    var silentEn = st.silent.en.replace('{probe}', 'this probe type');
+    var silentEn = st.silent.en.replace('{probe}', localize('this probe type'));
     function li(inner, hint, cls) {
       return '<li class="has-tip' + (cls ? ' ' + cls : '') + '" tabindex="0">' + inner +
         '<span class="wth-tip to-right" role="tooltip">' + T(hint[0], hint[1]) + '</span></li>';
     }
-    var h = '<ul class="wth-legend" data-warn="' + a + '" data-bad="' + b + '"' + A('aria-label', 'Обозначения на таймлайнах', 'Timeline legend') + '>';
-    h += li(T('задержка', 'Latency', 'lg-word') + sw('line') + T(String(a), String(a), 'num') + sw('warn') + T(String(b), String(b), 'num') + sw('bad') + T('мс', 'ms'),
+    var h = '<ul class="wth-legend" data-warn="' + a + '" data-bad="' + b + '"' + A('aria-label', 'Обозначения на таймлайнах', localize('Timeline legend')) + '>';
+    h += li(T('задержка', localize('Latency'), 'lg-word') + sw('line') + T(String(a), String(a), 'num') + sw('warn') + T(String(b), String(b), 'num') + sw('bad') + T('мс', 'ms'),
       ['Линия задержки на фоне по порогам: до ' + a + ' мс без заливки, ' + a + '-' + b + ' мс и выше ' + b + ' мс своим цветом. Пороги меняются в настройках.',
-        'Latency line over a background by thresholds: no tint below ' + a + ' ms, its own tint for ' + a + '-' + b + ' ms and above ' + b + ' ms. Change thresholds in Settings.'], 'lg-scale');
-    h += li(sw('loss') + T('потеря', 'Loss'),
-      ['Ответ на пробу не пришел. Столбец на всю высоту графика.', 'The probe got no reply. The bar fills the whole chart height.']);
+        localize('Latency line over a background by thresholds: no tint below ') + a + localize(' ms, its own tint for ') + a + '-' + b + localize(' ms and above ') + b + localize(' ms. Change thresholds in Settings.')], 'lg-scale');
+    h += li(sw('loss') + T('потеря', localize('Loss')),
+      ['Ответ на пробу не пришел. Столбец на всю высоту графика.', localize('The probe got no reply. The bar fills the whole chart height.')]);
     h += li(sw('partial') + T(st.partial.ru, st.partial.en), [st.partial.hint_ru, st.partial.hint_en]);
     h += li(sw('silent') + T(silentRu, silentEn), [st.silent.hint_ru, st.silent.hint_en]);
     return h + '</ul>';
@@ -120,10 +121,10 @@
     var h = '<div class="wth-field"><div class="wth-field-box">' + I('target') +
       '<input class="wth-input" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" role="combobox" aria-autocomplete="list"' +
       ' aria-expanded="false" aria-controls="wth-recent" aria-describedby="wth-error"' +
-      A('placeholder', 'Имя или IP, например 1.1.1.1', 'Name or IP, e.g. 1.1.1.1') + A('aria-label', 'Имя или IP цели', 'Target name or IP') + '></div>';
+      A('placeholder', 'Имя или IP, например 1.1.1.1', localize('Name or IP, e.g. 1.1.1.1')) + A('aria-label', 'Имя или IP цели', localize('Target name or IP')) + '></div>';
     h += '<div class="wth-error" id="wth-error" role="alert" hidden></div>';
-    h += '<div class="wth-menu wth-history" hidden><div class="wth-menu-head" aria-hidden="true">' + T('Недавние', 'Recent') + '</div>' +
-      '<div class="wth-recent" id="wth-recent" role="listbox"' + A('aria-label', 'Недавние', 'Recent') + '></div></div>';
+    h += '<div class="wth-menu wth-history" hidden><div class="wth-menu-head" aria-hidden="true">' + T('Недавние', localize('Recent')) + '</div>' +
+      '<div class="wth-recent" id="wth-recent" role="listbox"' + A('aria-label', 'Недавние', localize('Recent')) + '></div></div>';
     return h + '</div>';
   }
 
@@ -144,7 +145,7 @@
 
   // Probe types. The engine sends only those listed in WT.probesAvailable; the rest stay visible but off.
   var PROBES = [['icmp', 'ICMP'], ['tcp', 'TCP'], ['udp', 'UDP']];
-  function offTip(p) { return ['Пробы ' + p[1] + ' появятся позже', p[1] + ' probes are coming later']; }
+  function offTip(p) { return ['Пробы ' + p[1] + ' появятся позже', p[1] + localize(' probes are coming later')]; }
   // Probe id the core knows for a button ("tcp" may come as "tcp443"), or null while the engine does not send it.
   function probeId(p) {
     var ids = WT.probesAvailable && WT.probesAvailable.length ? WT.probesAvailable : ['icmp'];
@@ -166,46 +167,46 @@
   }
   function probeGroup() {
     selected();
-    return '<div class="wth-group" role="group"' + A('aria-label', 'Типы проб', 'Probe types') + '>' + T('Пробы', 'Probes', 'wth-label wth-wide') +
+    return '<div class="wth-group" role="group"' + A('aria-label', 'Типы проб', localize('Probe types')) + '>' + T('Пробы', localize('Probes'), 'wth-label wth-wide') +
       '<div class="seg wth-probes">' + PROBES.map(probeBtn).join('') + '</div>' +
-      '<label class="wth-port"' + (ST.probes.indexOf('tcp') >= 0 ? '' : ' hidden') + '>' + T('порт', 'port') +
-      '<input class="num" inputmode="numeric" maxlength="5" value="443"' + A('aria-label', 'Порт TCP', 'TCP port') + '></label></div>';
+      '<label class="wth-port"' + (ST.probes.indexOf('tcp') >= 0 ? '' : ' hidden') + '>' + T('порт', localize('port')) +
+      '<input class="num" inputmode="numeric" maxlength="5" value="443"' + A('aria-label', 'Порт TCP', localize('TCP port')) + '></label></div>';
   }
 
-  function ivLabel(n) { var s = secs(n); return { ru: 'Интервал опроса новой цели: ' + s.ru, en: 'Probe interval of the new target: ' + s.en }; }
+  function ivLabel(n) { var s = secs(n); return { ru: 'Интервал опроса новой цели: ' + s.ru, en: localize('Probe interval of the new target: ') + s.en }; }
   function intervalSelect() {
     var cur = ST.interval, s = secs(cur), lb = ivLabel(cur);
     var h = '<div class="wth-select">';
     h += '<button type="button" class="wth-select-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="wth-iv-menu"' + A('aria-label', lb.ru, lb.en) + '>' +
-      I('clock', 'i-clock') + T('Интервал', 'Interval', 'wth-label wth-wide') + T(s.ru, s.en, 'num wth-iv-val') + I('chev', 'i-chev') + '</button>';
-    h += '<div class="wth-menu wth-intervals" id="wth-iv-menu" role="listbox"' + A('aria-label', 'Интервал опроса', 'Probe interval') + ' hidden>';
+      I('clock', 'i-clock') + T('Интервал', localize('Interval'), 'wth-label wth-wide') + T(s.ru, s.en, 'num wth-iv-val') + I('chev', 'i-chev') + '</button>';
+    h += '<div class="wth-menu wth-intervals" id="wth-iv-menu" role="listbox"' + A('aria-label', 'Интервал опроса', localize('Probe interval')) + ' hidden>';
     WT.intervals.forEach(function (n) {
       var on = n === cur, v = secs(n);
       h += '<div class="wth-menu-item' + (on ? ' is-on' : '') + '" role="option" aria-selected="' + on + '" data-iv="' + n + '">' +
-        '<span class="ck">' + (on ? I('check') : '') + '</span>' + T(v.ru, v.en, 'num') + (n === DEFAULT_IV ? T('по умолчанию', 'default', 'aside') : '') + '</div>';
+        '<span class="ck">' + (on ? I('check') : '') + '</span>' + T(v.ru, v.en, 'num') + (n === DEFAULT_IV ? T('по умолчанию', localize('default'), 'aside') : '') + '</div>';
     });
     return h + '</div></div>';
   }
 
-  function addBtn() { return '<button type="button" class="btn btn-primary wth-add-btn">' + I('plus') + T('Добавить', 'Add') + '</button>'; }
+  function addBtn() { return '<button type="button" class="btn btn-primary wth-add-btn">' + I('plus') + T('Добавить', localize('Add')) + '</button>'; }
 
   function langSeg() {
-    return '<div class="seg wth-lang" role="group"' + A('aria-label', 'Язык интерфейса', 'Interface language') + '>' + [['ru', 'RU'], ['en', 'EN']].map(function (l) {
+    return '<div class="seg wth-lang" role="group"' + A('aria-label', 'Язык интерфейса', localize('Interface language')) + '>' + [['ru', 'RU'], ['en', 'EN'], ['zh-CN', '中文']].map(function (l) {
       return '<button type="button" class="wth-opt" data-lang-set="' + l[0] + '" aria-pressed="' + (curLang() === l[0]) + '">' + T(l[1], l[1]) + '</button>';
     }).join('') + '</div>';
   }
 
   function gearBtn() {
-    return '<button type="button" class="wth-icon-btn wth-gear has-tip" aria-expanded="false" aria-controls="wth-settings"' + A('aria-label', 'Настройки', 'Settings') + '>' +
-      I('gear') + '<span class="wth-tip to-right" role="tooltip">' + T('Настройки', 'Settings') + '</span></button>';
+    return '<button type="button" class="wth-icon-btn wth-gear has-tip" aria-expanded="false" aria-controls="wth-settings"' + A('aria-label', 'Настройки', localize('Settings')) + '>' +
+      I('gear') + '<span class="wth-tip to-right" role="tooltip">' + T('Настройки', localize('Settings')) + '</span></button>';
   }
 
   function windowSeg() {
     var cur = curWindow();
     var h = '<div class="wth-group">';
-    h += '<span class="wth-label has-tip" tabindex="0">' + T('Окно', 'Window') +
-      '<span class="wth-tip" role="tooltip">' + T('Окно времени сразу для всех таймлайнов', 'Time window for all timelines at once') + '</span></span>';
-    h += '<div class="seg wth-window" role="group"' + A('aria-label', 'Окно времени', 'Time window') + '>' + WT.windows.map(function (w) {
+    h += '<span class="wth-label has-tip" tabindex="0">' + T('Окно', localize('Window')) +
+      '<span class="wth-tip" role="tooltip">' + T('Окно времени сразу для всех таймлайнов', localize('Time window for all timelines at once')) + '</span></span>';
+    h += '<div class="seg wth-window" role="group"' + A('aria-label', 'Окно времени', localize('Time window')) + '>' + WT.windows.map(function (w) {
       return '<button type="button" class="wth-opt" data-win="' + w[0] + '" aria-pressed="' + (w[0] === cur) + '">' + T(w[1], w[2]) + '</button>';
     }).join('') + '</div>';
     return h + '</div>';
@@ -215,18 +216,18 @@
   // The screen places it next to the data: WTH.settingsPanel() into .app-body. Closed unless hidden === false.
   function settingsPanel(kind, hidden) {
     var th = thresholds(), theme = curTheme(), lang = curLang();
-    var h = '<div class="wth-side" id="wth-settings" role="dialog"' + A('aria-label', 'Настройки', 'Settings') + (hidden === false ? '' : ' hidden') + '>';
-    h += '<div class="wth-pop-head"><h2>' + T('Настройки', 'Settings') + '</h2><button type="button" class="wth-ghost wth-close"' + A('aria-label', 'Закрыть', 'Close') + '>' + I('close') + '</button></div>';
-    h += '<div class="wth-set"><div class="wth-set-label">' + T('Пороги задержки', 'Latency thresholds') + '</div><div class="wth-th">' +
-      '<label class="wth-num">' + sw('warn') + T('от', 'from') + '<input data-th="warn" inputmode="numeric" maxlength="4" value="' + th.warn + '"' + A('aria-label', 'Первый порог, мс', 'First threshold, ms') + '>' + T('мс', 'ms') + '</label>' +
-      '<label class="wth-num">' + sw('bad') + T('от', 'from') + '<input data-th="bad" inputmode="numeric" maxlength="4" value="' + th.bad + '"' + A('aria-label', 'Второй порог, мс', 'Second threshold, ms') + '>' + T('мс', 'ms') + '</label></div>' +
-      '<p class="wth-hint">' + T('Фон таймлайнов окрашивается, когда задержка выше порога.', 'Timeline background is tinted when latency is above a threshold.') + '</p></div>';
-    h += '<div class="wth-set"><div class="wth-set-label">' + T('Тема', 'Theme') + '</div><div class="seg" role="group"' + A('aria-label', 'Тема', 'Theme') + '>' +
-      [['system', 'Как в системе', 'System'], ['light', 'Светлая', 'Light'], ['dark', 'Темная', 'Dark']].map(function (t) {
+    var h = '<div class="wth-side" id="wth-settings" role="dialog"' + A('aria-label', 'Настройки', localize('Settings')) + (hidden === false ? '' : ' hidden') + '>';
+    h += '<div class="wth-pop-head"><h2>' + T('Настройки', localize('Settings')) + '</h2><button type="button" class="wth-ghost wth-close"' + A('aria-label', 'Закрыть', localize('Close')) + '>' + I('close') + '</button></div>';
+    h += '<div class="wth-set"><div class="wth-set-label">' + T('Пороги задержки', localize('Latency thresholds')) + '</div><div class="wth-th">' +
+      '<label class="wth-num">' + sw('warn') + T('от', localize('from')) + '<input data-th="warn" inputmode="numeric" maxlength="4" value="' + th.warn + '"' + A('aria-label', 'Первый порог, мс', localize('First threshold, ms')) + '>' + T('мс', 'ms') + '</label>' +
+      '<label class="wth-num">' + sw('bad') + T('от', localize('from')) + '<input data-th="bad" inputmode="numeric" maxlength="4" value="' + th.bad + '"' + A('aria-label', 'Второй порог, мс', localize('Second threshold, ms')) + '>' + T('мс', 'ms') + '</label></div>' +
+      '<p class="wth-hint">' + T('Фон таймлайнов окрашивается, когда задержка выше порога.', localize('Timeline background is tinted when latency is above a threshold.')) + '</p></div>';
+    h += '<div class="wth-set"><div class="wth-set-label">' + T('Тема', localize('Theme')) + '</div><div class="seg" role="group"' + A('aria-label', 'Тема', localize('Theme')) + '>' +
+      [['system', 'Как в системе', localize('System')], ['light', 'Светлая', localize('Light')], ['dark', 'Темная', localize('Dark')]].map(function (t) {
         return '<button type="button" data-theme-set="' + t[0] + '" aria-pressed="' + (theme === t[0]) + '">' + T(t[1], t[2]) + '</button>';
       }).join('') + '</div></div>';
-    h += '<div class="wth-set"><div class="wth-set-label">' + T('Язык', 'Language') + '</div><div class="seg" role="group"' + A('aria-label', 'Язык', 'Language') + '>' +
-      [['ru', 'Русский'], ['en', 'English']].map(function (l) {
+    h += '<div class="wth-set"><div class="wth-set-label">' + T('Язык', localize('Language')) + '</div><div class="seg" role="group"' + A('aria-label', 'Язык', localize('Language')) + '>' +
+      [['ru', 'Русский'], ['en', 'English'], ['zh-CN', '简体中文']].map(function (l) {
         return '<button type="button" data-lang-set="' + l[0] + '" aria-pressed="' + (lang === l[0]) + '">' + T(l[1], l[1]) + '</button>';
       }).join('') + '</div></div>';
     h += backgroundBlock();
@@ -241,28 +242,28 @@
   var LOSS_STEPS = [5, 10, 20];
   function onOff(attr, on, label, en) {
     return '<div class="seg" role="group"' + A('aria-label', label, en) + '>' +
-      '<button type="button" ' + attr + '="on" aria-pressed="' + on + '">' + T('Вкл', 'On') + '</button>' +
-      '<button type="button" ' + attr + '="off" aria-pressed="' + !on + '">' + T('Выкл', 'Off') + '</button></div>';
+      '<button type="button" ' + attr + '="on" aria-pressed="' + on + '">' + T('Вкл', localize('On')) + '</button>' +
+      '<button type="button" ' + attr + '="off" aria-pressed="' + !on + '">' + T('Выкл', localize('Off')) + '</button></div>';
   }
   function curLossStep() { var v = settings().alertLossPct; return LOSS_STEPS.indexOf(v) >= 0 ? v : 10; }
   function backgroundBlock() {
     var s = settings(), tray = s.closeToTray !== false, alerts = s.alerts !== false;
-    return '<div class="wth-set" data-bg-block><div class="wth-set-label">' + T('Фоновая работа', 'In the background') + '</div>' +
-      '<p class="wth-hint">' + T('При закрытии окна', 'When the window is closed') + '</p>' +
-      '<div class="seg" role="group"' + A('aria-label', 'При закрытии окна', 'When the window is closed') + '>' +
-      '<button type="button" data-tray-set="on" aria-pressed="' + tray + '">' + T('В трей', 'To the tray') + '</button>' +
-      '<button type="button" data-tray-set="off" aria-pressed="' + !tray + '">' + T('Выходить', 'Quit') + '</button></div>' +
-      '<p class="wth-hint">' + T('Запускать вместе с системой', 'Start with the system') + '</p>' +
-      onOff('data-autostart-set', !!s.autostart, 'Запускать вместе с системой', 'Start with the system') +
-      '<p class="wth-hint">' + T('Оповещать о сбое', 'Notify of trouble') + '</p>' +
-      onOff('data-alerts-set', alerts, 'Оповещать о сбое', 'Notify of trouble') +
-      '<p class="wth-hint">' + T('Потери до цели от', 'Loss to a target from') + '</p>' +
-      '<div class="seg" role="group"' + A('aria-label', 'Порог потерь для оповещения', 'Loss that raises an alert') + '>' +
+    return '<div class="wth-set" data-bg-block><div class="wth-set-label">' + T('Фоновая работа', localize('In the background')) + '</div>' +
+      '<p class="wth-hint">' + T('При закрытии окна', localize('When the window is closed')) + '</p>' +
+      '<div class="seg" role="group"' + A('aria-label', 'При закрытии окна', localize('When the window is closed')) + '>' +
+      '<button type="button" data-tray-set="on" aria-pressed="' + tray + '">' + T('В трей', localize('To the tray')) + '</button>' +
+      '<button type="button" data-tray-set="off" aria-pressed="' + !tray + '">' + T('Выходить', localize('Quit')) + '</button></div>' +
+      '<p class="wth-hint">' + T('Запускать вместе с системой', localize('Start with the system')) + '</p>' +
+      onOff('data-autostart-set', !!s.autostart, 'Запускать вместе с системой', localize('Start with the system')) +
+      '<p class="wth-hint">' + T('Оповещать о сбое', localize('Notify of trouble')) + '</p>' +
+      onOff('data-alerts-set', alerts, 'Оповещать о сбое', localize('Notify of trouble')) +
+      '<p class="wth-hint">' + T('Потери до цели от', localize('Loss to a target from')) + '</p>' +
+      '<div class="seg" role="group"' + A('aria-label', 'Порог потерь для оповещения', localize('Loss that raises an alert')) + '>' +
       LOSS_STEPS.map(function (v) { return '<button type="button" data-loss-alert="' + v + '" aria-pressed="' + (v === curLossStep()) + '">' + T(v + ' %', v + '%') + '</button>'; }).join('') + '</div>' +
-      '<p class="wth-hint">' + T('Сообщать о новых версиях (раз в день запрос к GitHub)', 'Tell about new versions (a request to GitHub once a day)') + '</p>' +
-      onOff('data-update-set', s.updateCheck === true, 'Сообщать о новых версиях', 'Tell about new versions') +
+      '<p class="wth-hint">' + T('Сообщать о новых версиях (раз в день запрос к GitHub)', localize('Tell about new versions (a request to GitHub once a day)')) + '</p>' +
+      onOff('data-update-set', s.updateCheck === true, 'Сообщать о новых версиях', localize('Tell about new versions')) +
       '<p class="wth-hint">' + T('Оповещение приходит, когда цель не отвечает дольше минуты или потери до нее за 2 минуты выше порога. Роутеры по пути оповещений не вызывают.',
-        'An alert comes when a target does not answer for over a minute, or the loss to it over 2 minutes is above the threshold. Routers on the way raise none.') + '</p></div>';
+        localize('An alert comes when a target does not answer for over a minute, or the loss to it over 2 minutes is above the threshold. Routers on the way raise none.')) + '</p></div>';
   }
   function syncBackground() {
     var s = settings();
@@ -277,32 +278,32 @@
 
   // ---------- Probes a second of all targets (settings.probeCap) and the history on disk (settings.keepDays) ----------
   var CAPS = [25, 50, 100, 200];
-  var KEEPS = [[7, '7 дн.', '7 d'], [30, '30 дн.', '30 d'], [90, '90 дн.', '90 d'], [365, 'год', '1 yr'], [0, 'всегда', 'always']];
+  var KEEPS = [[7, '7 дн.', localize('7 d')], [30, '30 дн.', localize('30 d')], [90, '90 дн.', localize('90 d')], [365, 'год', localize('1 yr')], [0, 'всегда', localize('always')]];
   function curCap() { var v = settings().probeCap; return CAPS.indexOf(v) >= 0 ? v : 50; }
   function curKeep() { var v = settings().keepDays; return [0, 7, 30, 90, 365].indexOf(v) >= 0 ? v : 30; }
   function loadBlock() {
     var cap = curCap();
-    return '<div class="wth-set" data-cap-block><div class="wth-set-label">' + T('Нагрузка на сеть', 'Network load') + '</div>' +
-      '<p class="wth-hint">' + T('Пакетов в секунду на все цели вместе', 'Packets a second for all targets together') + '</p>' +
-      '<div class="seg" role="group"' + A('aria-label', 'Пакетов в секунду на все цели', 'Packets a second for all targets') + '>' +
+    return '<div class="wth-set" data-cap-block><div class="wth-set-label">' + T('Нагрузка на сеть', localize('Network load')) + '</div>' +
+      '<p class="wth-hint">' + T('Пакетов в секунду на все цели вместе', localize('Packets a second for all targets together')) + '</p>' +
+      '<div class="seg" role="group"' + A('aria-label', 'Пакетов в секунду на все цели', localize('Packets a second for all targets')) + '>' +
       CAPS.map(function (c) { return '<button type="button" data-cap-set="' + c + '" aria-pressed="' + (c === cap) + '">' + T(String(c), String(c)) + '</button>'; }).join('') + '</div>' +
       '<p class="wth-hint">' + T('Раунды сверх потолка не отправляются: на графике это пропуск, а не потери. Домашний роутер, которого засыпают пробами, может сам начать их терять.',
-        'Rounds over the ceiling are not sent: a gap on the chart, not loss. A home router flooded with probes can start dropping them itself.') + '</p></div>';
+        localize('Rounds over the ceiling are not sent: a gap on the chart, not loss. A home router flooded with probes can start dropping them itself.')) + '</p></div>';
   }
   function sizeLine() {
     var mb = (WT.historyBytes || 0) / 1048576, gb = mb >= 1024;
     var ru = gb ? (mb / 1024).toFixed(1).replace('.', ',') + ' ГБ' : mb < 1 ? 'меньше 1 МБ' : Math.round(mb) + ' МБ';
-    var en = gb ? (mb / 1024).toFixed(1) + ' GB' : mb < 1 ? 'under 1 MB' : Math.round(mb) + ' MB';
-    return { ru: 'Файл истории: ' + ru, en: 'History file: ' + en };
+    var en = gb ? (mb / 1024).toFixed(1) + ' GB' : mb < 1 ? localize('under 1 MB') : Math.round(mb) + ' MB';
+    return { ru: 'Файл истории: ' + ru, en: localize('History file: ') + en };
   }
   function historyBlock() {
     var keep = curKeep(), line = sizeLine();
-    return '<div class="wth-set" data-keep-block><div class="wth-set-label">' + T('История', 'History') + '</div>' +
-      '<p class="wth-hint">' + T('Сколько хранить на диске', 'How long to keep it on disk') + '</p>' +
-      '<div class="seg" role="group"' + A('aria-label', 'Сколько хранить историю', 'How long to keep the history') + '>' +
+    return '<div class="wth-set" data-keep-block><div class="wth-set-label">' + T('История', localize('History')) + '</div>' +
+      '<p class="wth-hint">' + T('Сколько хранить на диске', localize('How long to keep it on disk')) + '</p>' +
+      '<div class="seg" role="group"' + A('aria-label', 'Сколько хранить историю', localize('How long to keep the history')) + '>' +
       KEEPS.map(function (k) { return '<button type="button" data-keep-set="' + k[0] + '" aria-pressed="' + (k[0] === keep) + '">' + T(k[1], k[2]) + '</button>'; }).join('') + '</div>' +
       '<p class="wth-hint" data-history-size data-en="' + esc(line.en) + '">' + esc(L(line.ru, line.en)) + '</p>' +
-      '<button type="button" class="btn btn-sm" data-history-clear>' + T('Очистить историю', 'Clear the history') + '</button></div>';
+      '<button type="button" class="btn btn-sm" data-history-clear>' + T('Очистить историю', localize('Clear the history')) + '</button></div>';
   }
   function syncLoad(p) {
     markPressed('data-cap-set', String(curCap()));
@@ -311,12 +312,12 @@
     if (el && el.textContent !== L(line.ru, line.en)) { el.textContent = L(line.ru, line.en); el.setAttribute('data-en', line.en); }
   }
   // «Очистить историю»: the first click asks, the second one within 5 s deletes the history of every target.
-  function disarm(b) { delete b.dataset.armed; b.textContent = L('Очистить историю', 'Clear the history'); }
+  function disarm(b) { delete b.dataset.armed; b.textContent = L('Очистить историю', localize('Clear the history')); }
   function clearHistory(b) {
     if (b.disabled) return;
     if (!b.dataset.armed) {
       b.dataset.armed = '1';
-      b.textContent = L('Удалить всю историю? Нажмите еще раз', 'Delete the whole history? Click again');
+      b.textContent = L('Удалить всю историю? Нажмите еще раз', localize('Delete the whole history? Click again'));
       clearTimeout(ST.clearTimer);
       ST.clearTimer = setTimeout(function () { disarm(b); }, 5000);
       return;
@@ -328,33 +329,33 @@
   }
 
   // ---------- Places database of the route map (WT.geo, settings.geoCheck) ----------
-  var MONTHS = [['январь', 'January'], ['февраль', 'February'], ['март', 'March'], ['апрель', 'April'], ['май', 'May'], ['июнь', 'June'],
-    ['июль', 'July'], ['август', 'August'], ['сентябрь', 'September'], ['октябрь', 'October'], ['ноябрь', 'November'], ['декабрь', 'December']];
-  function monthOf(s) { var x = /^(\d{4})-(\d{2})$/.exec(s || ''), k = x ? +x[2] - 1 : -1; return MONTHS[k] ? { ru: MONTHS[k][0] + ' ' + x[1], en: MONTHS[k][1] + ' ' + x[1] } : null; }
+  var MONTHS = [['январь', localize('January')], ['февраль', localize('February')], ['март', localize('March')], ['апрель', localize('April')], ['май', localize('May')], ['июнь', localize('June')],
+    ['июль', localize('July')], ['август', localize('August')], ['сентябрь', localize('September')], ['октябрь', localize('October')], ['ноябрь', localize('November')], ['декабрь', localize('December')]];
+  function monthOf(s) { var x = /^(\d{4})-(\d{2})$/.exec(s || ''), k = x ? +x[2] - 1 : -1; return MONTHS[k] ? { ru: MONTHS[k][0] + ' ' + x[1], en: window.WTTheme.monthYear(MONTHS[k][1], x[1]) } : null; }
   // «встроенная, октябрь 2026» / «скачанная, ноябрь 2026» / «нет» / «не читается» / «имитация», and a download on its way.
   function geoLine() {
     var g = WT.geo, d = g && g.download, mo = g && monthOf(g.month), t;
-    if (!g || g.state === 'missing') t = { ru: 'нет', en: 'none' };
-    else if (g.state === 'unreadable') t = { ru: 'не читается', en: 'cannot be read' };
-    else if (g.state === 'simulated') t = { ru: 'имитация', en: 'simulated' };
-    else t = g.source === 'downloaded' ? { ru: 'скачанная', en: 'downloaded' } : { ru: 'встроенная', en: 'built in' };
+    if (!g || g.state === 'missing') t = { ru: 'нет', en: localize('none') };
+    else if (g.state === 'unreadable') t = { ru: 'не читается', en: localize('cannot be read') };
+    else if (g.state === 'simulated') t = { ru: 'имитация', en: localize('simulated') };
+    else t = g.source === 'downloaded' ? { ru: 'скачанная', en: localize('downloaded') } : { ru: 'встроенная', en: localize('built in') };
     if (mo && g.state === 'ok') t = { ru: t.ru + ', ' + mo.ru, en: t.en + ', ' + mo.en };
     if (d && d.state === 'running') {
       var pct = d.total ? Math.round((d.received || 0) / d.total * 100) + (isEn() ? '%' : ' %') : '', dm = monthOf(d.month) || { ru: '', en: '' };
-      t = { ru: t.ru + '; скачивается ' + dm.ru + (pct ? ': ' + pct : ''), en: t.en + '; downloading ' + dm.en + (pct ? ': ' + pct : '') };
+      t = { ru: t.ru + '; скачивается ' + dm.ru + (pct ? ': ' + pct : ''), en: t.en + localize('; downloading ') + dm.en + (pct ? ': ' + pct : '') };
     }
-    return { ru: 'Сейчас: ' + t.ru, en: 'In use: ' + t.en };
+    return { ru: 'Сейчас: ' + t.ru, en: localize('In use: ') + t.en };
   }
   function geoBlock() {
     var on = settings().geoCheck === true, line = geoLine(), dl = !!(WT.geo && WT.geo.source === 'downloaded');
-    return '<div class="wth-set" data-geo-set><div class="wth-set-label">' + T('База мест', 'Places database') + '</div>' +
-      '<p class="wth-hint">' + T('Проверять новую базу мест (не чаще раза в день запрос к db-ip.com)', 'Check for a new places database (a request to db-ip.com at most once a day)') + '</p>' +
-      '<div class="seg" role="group"' + A('aria-label', 'Проверять новую базу мест', 'Check for a new places database') + '>' +
-      '<button type="button" data-geo-check="on" aria-pressed="' + on + '">' + T('Вкл', 'On') + '</button>' +
-      '<button type="button" data-geo-check="off" aria-pressed="' + !on + '">' + T('Выкл', 'Off') + '</button></div>' +
+    return '<div class="wth-set" data-geo-set><div class="wth-set-label">' + T('База мест', localize('Places database')) + '</div>' +
+      '<p class="wth-hint">' + T('Проверять новую базу мест (не чаще раза в день запрос к db-ip.com)', localize('Check for a new places database (a request to db-ip.com at most once a day)')) + '</p>' +
+      '<div class="seg" role="group"' + A('aria-label', 'Проверять новую базу мест', localize('Check for a new places database')) + '>' +
+      '<button type="button" data-geo-check="on" aria-pressed="' + on + '">' + T('Вкл', localize('On')) + '</button>' +
+      '<button type="button" data-geo-check="off" aria-pressed="' + !on + '">' + T('Выкл', localize('Off')) + '</button></div>' +
       '<p class="wth-hint" data-geo-line data-en="' + esc(line.en) + '">' + esc(L(line.ru, line.en)) + '</p>' +
-      '<button type="button" class="btn btn-sm" data-geo-remove' + (dl ? '' : ' hidden') + '>' + T('Удалить скачанную', 'Remove downloaded') + '</button>' +
-      '<p class="wth-hint wth-credit">' + T('IP Geolocation by DB-IP (db-ip.com), CC BY 4.0; суша: Natural Earth', 'IP Geolocation by DB-IP (db-ip.com), CC BY 4.0; land: Natural Earth') + '</p></div>';
+      '<button type="button" class="btn btn-sm" data-geo-remove' + (dl ? '' : ' hidden') + '>' + T('Удалить скачанную', localize('Remove downloaded')) + '</button>' +
+      '<p class="wth-hint wth-credit">' + T('IP Geolocation by DB-IP (db-ip.com), CC BY 4.0; суша: Natural Earth', localize('IP Geolocation by DB-IP (db-ip.com), CC BY 4.0; land: Natural Earth')) + '</p></div>';
   }
   function syncGeo(p) {
     markPressed('data-geo-check', settings().geoCheck === true ? 'on' : 'off');
@@ -366,11 +367,11 @@
   function aboutName() { return 'Whilo Trace' + (WT.version ? ' ' + WT.version : ''); }
   function aboutBlock() {
     var page = function (p, ru, en) { return '<button type="button" class="wth-link" data-page="' + p + '">' + T(ru, en) + '</button>'; };
-    return '<div class="wth-set" data-about><div class="wth-set-label">' + T('О программе', 'About') + '</div>' +
+    return '<div class="wth-set" data-about><div class="wth-set-label">' + T('О программе', localize('About')) + '</div>' +
       '<p class="wth-hint wth-about-name" data-about-name>' + esc(aboutName()) + '</p>' +
-      '<p class="wth-hint">' + T('Whilo Labs. Открытый код, лицензия MIT или Apache-2.0', 'Whilo Labs. Open source, MIT or Apache-2.0 license') + '</p>' +
-      '<div class="wth-links">' + page('repo', 'GitHub', 'GitHub') + page('license', 'Лицензия', 'License') +
-      page('signing', 'Подпись кода', 'Code signing policy') + '</div></div>';
+      '<p class="wth-hint">' + T('Whilo Labs. Открытый код, лицензия MIT или Apache-2.0', localize('Whilo Labs. Open source, MIT or Apache-2.0 license')) + '</p>' +
+      '<div class="wth-links">' + page('repo', 'GitHub', 'GitHub') + page('license', 'Лицензия', localize('License')) +
+      page('signing', 'Подпись кода', localize('Code signing policy')) + '</div></div>';
   }
   // The panel can be drawn before the first snapshot brings the version.
   function syncAbout(p) {
@@ -394,7 +395,7 @@
     var h = '<header class="wth" data-live="1" data-settings="side">';
     h += '<div class="wth-row wth-row-top">';
     h += '<div class="wth-brand"><img src="' + BASE + 'icon.png" alt="" width="28" height="28">' + T('Whilo Trace', 'Whilo Trace', 'wth-brand-name') + '</div>';
-    h += '<form class="wth-add" autocomplete="off" novalidate' + A('aria-label', 'Добавить цель', 'Add target') + '>';
+    h += '<form class="wth-add" autocomplete="off" novalidate' + A('aria-label', 'Добавить цель', localize('Add target')) + '>';
     h += field() + probeGroup() + intervalSelect() + addBtn();
     h += '</form><div class="wth-spacer"></div>' + langSeg() + gearBtn() + '</div>';
     h += '<div class="wth-row wth-row-view">' + windowSeg() + '<div class="wth-spacer"></div>' + legend() + '</div>';
@@ -409,16 +410,16 @@
     var m = /^(db|io):\s*([\s\S]*)$/.exec(c), detail = '';
     if (m) { c = m[1]; detail = m[2]; }
     switch (c) {
-      case 'empty': return { ru: 'Введите имя или IP-адрес', en: 'Enter a name or an IP address' };
-      case 'invalid_host': return { ru: 'Неверное имя или IP-адрес', en: 'Invalid name or IP address', arg: host };
-      case 'resolve_failed': return { ru: 'Не удалось найти хост', en: 'Could not find host', arg: host };
-      case 'no_ipv4': return { ru: 'Нет адреса IPv4', en: 'No IPv4 address', arg: host };
-      case 'probe_unavailable': return { ru: 'Этот тип пробы пока недоступен', en: 'This probe type is not available yet' };
-      case 'invalid_interval': return { ru: 'Такой интервал не поддерживается', en: 'This interval is not supported' };
-      case 'not_implemented': return { ru: 'Добавление целей пока не работает', en: 'Adding targets does not work yet' };
-      case 'db': return { ru: 'Не удалось сохранить цель', en: 'Could not save the target', arg: detail };
-      case 'io': return { ru: 'Ошибка ввода-вывода', en: 'Input/output error', arg: detail };
-      default: return { ru: 'Не удалось добавить цель', en: 'Could not add the target', arg: c };
+      case 'empty': return { ru: 'Введите имя или IP-адрес', en: localize('Enter a name or an IP address') };
+      case 'invalid_host': return { ru: 'Неверное имя или IP-адрес', en: localize('Invalid name or IP address'), arg: host };
+      case 'resolve_failed': return { ru: 'Не удалось найти хост', en: localize('Could not find host'), arg: host };
+      case 'no_ipv4': return { ru: 'Нет адреса IPv4', en: localize('No IPv4 address'), arg: host };
+      case 'probe_unavailable': return { ru: 'Этот тип пробы пока недоступен', en: localize('This probe type is not available yet') };
+      case 'invalid_interval': return { ru: 'Такой интервал не поддерживается', en: localize('This interval is not supported') };
+      case 'not_implemented': return { ru: 'Добавление целей пока не работает', en: localize('Adding targets does not work yet') };
+      case 'db': return { ru: 'Не удалось сохранить цель', en: localize('Could not save the target'), arg: detail };
+      case 'io': return { ru: 'Ошибка ввода-вывода', en: localize('Input/output error'), arg: detail };
+      default: return { ru: 'Не удалось добавить цель', en: localize('Could not add the target'), arg: c };
     }
   }
   // A text of HE.errorInfo: a string in the interface language or [ru, en].
@@ -673,14 +674,14 @@
 
   // The language applies through a reload: every part renders its texts once. The card stays open after it.
   function setLang(v) {
-    v = v === 'en' ? 'en' : 'ru';
+    if (v !== 'en' && v !== 'zh-CN' && v !== 'ru') return;
     if (v === curLang()) { if (settings().lang !== v) saveSettings({ lang: v }); return; }
     markPressed('data-lang-set', v);
     keepOpenOnReload();
     if (window.WTTheme) { window.WTTheme.set({ lang: v }).then(null, failed); return; }
     var go = function () {
       var q = new URLSearchParams(location.search);
-      if (v === 'en') q.set('lang', 'en'); else q.delete('lang');
+      if (v !== 'ru') q.set('lang', v); else q.delete('lang');
       var s = q.toString();
       location.replace(location.pathname + (s ? '?' + s : '') + location.hash);
     };

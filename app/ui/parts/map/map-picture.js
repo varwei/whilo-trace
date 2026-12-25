@@ -9,8 +9,9 @@
 // gives the focus back.
 (function () {
   'use strict';
+  var localize = window.WTLocalize;
   if (!window.MAP) return;
-  var EN = document.documentElement.dataset.lang === 'en';
+  var EN = document.documentElement.dataset.lang !== 'ru';
   function L(ru, en) { return EN ? en : ru; }
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
@@ -37,7 +38,7 @@
   }
   function errText(e) {
     var info = window.HE && HE.errorInfo ? HE.errorInfo(e) : null;
-    return L('Не удалось сохранить картинку. ', 'Could not save the picture. ') + (info ? info.text : String(e && e.message || e));
+    return L('Не удалось сохранить картинку. ', localize('Could not save the picture. ')) + (info ? info.text : String(e && e.message || e));
   }
   function dirOf(p) { var s = String(p || ''), i = Math.max(s.lastIndexOf('\\'), s.lastIndexOf('/')); return i > 0 ? s.slice(0, i) : s; }
   // A path in the report dialog's field: its beginning shrinks with an ellipsis, the last name stays visible.
@@ -61,31 +62,31 @@
       try { s.url = MAP.png(null, { size: s.size, theme: 'dark', mask: true }); } catch (e) { console.error(e); s.url = null; }
     }
     function formHtml() {
-      var seg = '<div class="seg" role="group" aria-label="' + esc(L('Размер картинки', 'Picture size')) + '">' + SIZES.map(function (z) {
+      var seg = '<div class="seg" role="group" aria-label="' + esc(L('Размер картинки', localize('Picture size'))) + '">' + SIZES.map(function (z) {
         return '<button type="button" data-mpp="size" data-size="' + z[0] + '" aria-pressed="' + (s.size === z[0]) + '">' + esc(z[1]) + '</button>';
       }).join('') + '</div>';
-      var view = s.url ? '<img src="' + esc(s.url) + '" alt="' + esc(L('Картинка маршрута', 'Route picture')) + '">'
-        : '<p>' + esc(L('Мест для этого маршрута нет, картинку не из чего сделать.', 'This route has no places, there is nothing to make a picture of.')) + '</p>';
+      var view = s.url ? '<img src="' + esc(s.url) + '" alt="' + esc(L('Картинка маршрута', localize('Route picture'))) + '">'
+        : '<p>' + esc(L('Мест для этого маршрута нет, картинку не из чего сделать.', localize('This route has no places, there is nothing to make a picture of.'))) + '</p>';
       var dir = s.dir ? s.dir : L('Документы', 'Documents') + SEP + 'Whilo Trace';
-      return '<div class="rp-head"><h2 id="mpPicT">' + esc(L('Картинка маршрута', 'Route picture')) + '</h2></div>' +
+      return '<div class="rp-head"><h2 id="mpPicT">' + esc(L('Картинка маршрута', localize('Route picture'))) + '</h2></div>' +
         '<div class="rp-body">' +
-        '<div class="mp-pic-bar">' + seg + '<span class="mp-pic-px">' + esc(L('пикселей, PNG', 'pixels, PNG')) + '</span></div>' +
+        '<div class="mp-pic-bar">' + seg + '<span class="mp-pic-px">' + esc(L('пикселей, PNG', localize('pixels, PNG'))) + '</span></div>' +
         '<div class="mp-pic-view">' + view + '</div>' +
         '<p class="mp-pic-note">' + esc(L('Адреса вашей сети и первых хопов провайдера скрыты, дом показан точкой страны, а не городом. Картинка всегда темная.',
-          "Addresses of your network and your provider's first hops are hidden, the home is shown at the country's point, not its city. The picture is always dark.")) + '</p>' +
-        '<div class="rp-path">' + pathHtml(dir) + '<button type="button" class="btn" data-mpp="dir">' + esc(L('Изменить…', 'Change…')) + '</button></div>' +
+          localize("Addresses of your network and your provider's first hops are hidden, the home is shown at the country's point, not its city. The picture is always dark."))) + '</p>' +
+        '<div class="rp-path">' + pathHtml(dir) + '<button type="button" class="btn" data-mpp="dir">' + esc(L('Изменить…', localize('Change…'))) + '</button></div>' +
         '</div>' +
-        '<div class="rp-foot"><span class="rp-count' + (s.err ? ' warn' : '') + '">' + esc(s.err || (s.busy ? L('Сохраняю картинку…', 'Saving the picture…') : '')) + '</span>' +
-        '<button type="button" class="btn btn-primary" data-mpp="save"' + (s.url && !s.busy ? '' : ' disabled') + '>' + esc(L('Сохранить', 'Save')) + '</button>' +
-        '<button type="button" class="btn" data-mpp="close">' + esc(L('Отмена', 'Cancel')) + '</button></div>';
+        '<div class="rp-foot"><span class="rp-count' + (s.err ? ' warn' : '') + '">' + esc(s.err || (s.busy ? L('Сохраняю картинку…', localize('Saving the picture…')) : '')) + '</span>' +
+        '<button type="button" class="btn btn-primary" data-mpp="save"' + (s.url && !s.busy ? '' : ' disabled') + '>' + esc(L('Сохранить', localize('Save'))) + '</button>' +
+        '<button type="button" class="btn" data-mpp="close">' + esc(L('Отмена', localize('Cancel'))) + '</button></div>';
     }
     function savedHtml() {
       var p = String(s.res.path || '');
-      return '<div class="rp-head"><div class="rp-ok">' + I.check + '<h2 id="mpPicT">' + esc(L('Картинка сохранена', 'Picture saved')) + '</h2></div></div>' +
+      return '<div class="rp-head"><div class="rp-ok">' + I.check + '<h2 id="mpPicT">' + esc(L('Картинка сохранена', localize('Picture saved'))) + '</h2></div></div>' +
         '<div class="rp-body"><div class="rp-path mp-pic-saved">' + pathHtml(p) + '</div></div>' +
         '<div class="rp-foot"><span class="rp-count' + (s.err ? ' warn' : '') + '">' + esc(s.err || '') + '</span>' +
-        '<button type="button" class="btn btn-primary" data-mpp="open">' + I.folder + esc(L('Открыть папку', 'Open folder')) + '</button>' +
-        '<button type="button" class="btn" data-mpp="close">' + esc(L('Готово', 'Done')) + '</button></div>';
+        '<button type="button" class="btn btn-primary" data-mpp="open">' + I.folder + esc(L('Открыть папку', localize('Open folder'))) + '</button>' +
+        '<button type="button" class="btn" data-mpp="close">' + esc(L('Готово', localize('Done'))) + '</button></div>';
     }
     // The dialog again; the focus stays on the same action when it is still there.
     function paint(focusAct) {
@@ -133,7 +134,7 @@
       }, function (e) {
         if (closed) return;
         var info = window.HE && HE.errorInfo ? HE.errorInfo(e) : null;
-        s.err = L('Не удалось открыть папку. ', 'Could not open the folder. ') + (info ? info.text : String(e));
+        s.err = L('Не удалось открыть папку. ', localize('Could not open the folder. ')) + (info ? info.text : String(e));
         paint('open');
       });
     }

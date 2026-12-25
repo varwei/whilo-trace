@@ -183,9 +183,19 @@ fn simulated_db_path(real: PathBuf) -> PathBuf {
     real.with_file_name("history-sim.db")
 }
 
+fn simulated_title(lang: &str) -> &'static str {
+    match lang {
+        "zh-CN" => "Whilo Trace（模拟网络）",
+        "en" => "Whilo Trace (simulated network)",
+        _ => "Whilo Trace (имитация сети)",
+    }
+}
+
 /// The first finding of a report of the simulated network, in the interface language.
 fn simulated_note(lang: &str) -> &'static str {
-    if lang == "en" {
+    if lang == "zh-CN" {
+        "模拟网络（WHILO_TRACE_SIMULATE）：数据为模拟生成，请勿将此报告提交给运营商。"
+    } else if lang == "en" {
         "Simulated network (WHILO_TRACE_SIMULATE): the data is made up, this report is not for a provider."
     } else {
         "Сеть имитирована (WHILO_TRACE_SIMULATE): данные выдуманы, это не отчет для провайдера."
@@ -1458,7 +1468,11 @@ fn apply_settings(s: &mut Settings, p: &SettingsPatch) -> Vec<(&'static str, Str
         s.theme = v.into();
         changed.push(("theme", format!("\"{v}\"")));
     }
-    if let Some(v) = p.lang.as_deref().filter(|v| ["ru", "en"].contains(v)) {
+    if let Some(v) = p
+        .lang
+        .as_deref()
+        .filter(|v| ["ru", "en", "zh-CN"].contains(v))
+    {
         s.lang = v.into();
         changed.push(("lang", format!("\"{v}\"")));
     }
@@ -1540,7 +1554,16 @@ fn set_settings(
         let done = if on { a.enable() } else { a.disable() };
         done.map_err(|e| format!("autostart_failed: {e}"))?;
     }
-    core.change_settings(&settings)
+    let saved = core.change_settings(&settings)?;
+    if settings.lang.is_some() {
+        tray::set_language(&app, &saved.lang);
+        if core.net.simulated {
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.set_title(simulated_title(&saved.lang));
+            }
+        }
+    }
+    Ok(saved)
 }
 
 /// Brings the window up, for the interface of another window or a test.
@@ -1865,6 +1888,7 @@ async fn pick_folder(app: AppHandle) -> Result<Option<String>, String> {
         .filter(|d| d.is_dir())
         .or_else(|| app.path().document_dir().ok());
     let title = match app.try_state::<Arc<Core>>() {
+        Some(core) if lock(&core.settings).lang == "zh-CN" => "报告保存目录",
         Some(core) if lock(&core.settings).lang == "en" => "Folder for the report",
         _ => "Папка для отчета",
     };
@@ -2181,7 +2205,9 @@ fn watch_alerts(app: AppHandle, core: Arc<Core>, simulated: bool) {
                     let title = if simulated {
                         format!(
                             "{title} ({})",
-                            if lang == "en" {
+                            if lang == "zh-CN" {
+                                "模拟"
+                            } else if lang == "en" {
                                 "simulated"
                             } else {
                                 "имитация"
@@ -2254,7 +2280,12 @@ fn main() {
                 let _ = window.hide();
                 tray::page_shown(window.app_handle(), false);
                 if core.first_hide() {
-                    let (title, body) = if lang == "en" {
+                    let (title, body) = if lang == "zh-CN" {
+                        (
+                            "Whilo Trace 仍在后台运行",
+                            "目标探测仍在继续。可通过通知区域的图标打开窗口或退出。",
+                        )
+                    } else if lang == "en" {
                         (
                             "Whilo Trace keeps running",
                             "The targets are still probed. Open the window or quit from the icon in the notification area.",
@@ -2320,11 +2351,7 @@ fn main() {
                 let _ = window.set_background_color(Some(window_background(dark)));
                 if simulate {
                     // Made-up data must not pass for real: the title says so.
-                    let _ = window.set_title(if lang == "en" {
-                        "Whilo Trace (simulated network)"
-                    } else {
-                        "Whilo Trace (имитация сети)"
-                    });
+                    let _ = window.set_title(simulated_title(&lang));
                 }
             }
             app.manage(core);
@@ -2442,6 +2469,17 @@ mod tests {
         assert_eq!(row_key("p7"), Some(RowKey::Pin(7)));
         assert_eq!(row_key("x1"), None);
         assert_eq!(row_key("t"), None);
+    }
+
+    #[test]
+    fn chinese_language_survives_reload() {
+        let mut settings = Settings::default();
+        let changes = apply_settings(&mut settings, &patch(r#"{"lang":"zh-CN"}"#));
+        let saved: Vec<_> = changes
+            .into_iter()
+            .map(|(k, v)| (k.to_owned(), v))
+            .collect();
+        assert_eq!(load_settings(&saved).lang, "zh-CN");
     }
 
     #[test]
@@ -2753,12 +2791,14 @@ mod tests {
         }
 
         let probes = Arc::new(AtomicUsize::new(0));
-        let core = Core::open_with(
-            db_path.clone(),
-            Arc::new(|_| {}),
-            Some(fake_backend(&probes)),
-        )
-        .unwrap();
+        // Keep the pinned hop label independent of the machine's reverse DNS.
+        let net = Net {
+            prober: Some(fake_backend(&probes)),
+            resolve: Arc::new(resolve_v4),
+            dns: DnsCache::with_lookup(|_| None),
+            simulated: false,
+        };
+        let core = Core::open_net(db_path.clone(), Arc::new(|_| {}), net).unwrap();
         core.start_saved().unwrap();
         let datas: Vec<Arc<Mutex<TargetData>>> = lock(&core.targets)
             .values()
@@ -3037,7 +3077,13 @@ mod tests {
         assert_eq!(json["findings"][0], "Потери начинаются на хопе 3.");
         assert!(json["targets"][0].get("findings").is_none());
         assert_eq!(std::fs::read(out.join("timeline.png")).unwrap(), b"hi");
+        core.change_settings(&patch(r#"{"lang":"zh-CN"}"#)).unwrap();
         let res2 = core.export(report_req(), None).unwrap();
+        let chinese =
+            std::fs::read_to_string(PathBuf::from(&res2.dir).join("report.html")).unwrap();
+        assert!(chinese.contains("网络路径报告"));
+        assert!(chinese.contains("跳点 1: <span class=\"mono\">10.0.1.1</span>"));
+        assert!(chinese.contains("未响应 ICMP"));
         assert_ne!(
             res2.dir, res.dir,
             "a second report does not overwrite the first"

@@ -1,16 +1,16 @@
 // Theme and language of the window. The saved settings decide (Settings: theme, lang). They live in the core,
 // and a copy is kept in the page's storage so the page opens in the right theme and language at once, before the
 // first snapshot: localStorage in the app, sessionStorage in a plain browser (every tab keeps its own, like the
-// mock's settings). ?theme=light|dark and ?lang=ru|en override them for checks.
-// Texts marked with data-en switch to English on load; parts read the language once, so a new language reloads the page.
+// mock's settings). ?theme=light|dark and ?lang=ru|en|zh-CN override them for checks.
+// Static texts switch to the selected language on load; parts read the language once, so a new language reloads the page.
 (function () {
   var KEY = 'wt-ui', root = document.documentElement, q = new URLSearchParams(location.search);
   var store = null;
   try { store = window.__TAURI__ ? window.localStorage : window.sessionStorage; } catch (e) { /* no storage */ }
   var saved = read();
   var forcedTheme = /^(light|dark)$/.test(q.get('theme') || '') ? q.get('theme') : null;
-  var forcedLang = /^(ru|en)$/.test(q.get('lang') || '') ? q.get('lang') : null;
-  var lang = forcedLang || (saved.lang === 'en' ? 'en' : 'ru');
+  var forcedLang = /^(ru|en|zh-CN)$/.test(q.get('lang') || '') ? q.get('lang') : null;
+  var lang = forcedLang || langOf(saved);
 
   function read() { try { return JSON.parse(store.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
   // Remembers theme and language; true when the copy can be read back (storage may be off).
@@ -36,7 +36,7 @@
     try { window.__TAURI__.core.invoke('set_background', { dark: isDark }).catch(function () {}); } catch (e) { /* no core */ }
   }
   if (dark && dark.addEventListener) dark.addEventListener('change', function () { if (!root.dataset.theme) paintWindow(); });
-  function langOf(s) { return s && s.lang === 'en' ? 'en' : 'ru'; }
+  function langOf(s) { return s && (s.lang === 'en' || s.lang === 'zh-CN') ? s.lang : 'ru'; }
   // Reload in another language. Without storage the language goes into the address, so the page cannot loop.
   function relaunch(lng, theme) {
     var u = new URL(location.href);
@@ -47,14 +47,17 @@
   setTheme(forcedTheme || saved.theme);
   root.lang = lang;
   root.dataset.lang = lang;
-  if (lang === 'en') {
+  if (lang !== 'ru') {
     document.addEventListener('DOMContentLoaded', function () {
-      document.querySelectorAll('[data-en]').forEach(function (el) { el.textContent = el.getAttribute('data-en'); });
+      document.querySelectorAll('[data-en]').forEach(function (el) { el.textContent = el.getAttribute('data-' + lang) || el.getAttribute('data-en'); });
     });
   }
 
   window.WTTheme = {
     lang: lang,
+    monthYear: function (month, year) {
+      return lang === 'zh-CN' ? year + ' 年 ' + month : month + ' ' + year;
+    },
     // Current theme setting: system, light or dark.
     theme: function () { return root.dataset.theme || 'system'; },
     // Saved settings from the core (base/live.js calls it with every snapshot): the theme applies at once,

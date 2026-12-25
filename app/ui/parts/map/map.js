@@ -27,7 +27,8 @@
 // animation, MAP.renderAt(null) the static route; MAP.view() says how the map is zoomed.
 (function () {
   'use strict';
-  var EN = document.documentElement.dataset.lang === 'en';
+  var localize = window.WTLocalize;
+  var EN = document.documentElement.dataset.lang !== 'ru';
   function L(ru, en) { return EN ? en : ru; }
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
@@ -81,13 +82,13 @@
   function winOf(m) { var w = WT.windows.filter(function (x) { return x[0] === m.win; })[0]; return w ? L(w[1], w[2]) : ''; }
   function nameOf(h) { return h.name === 'роутер' ? L('роутер', 'router') : h.name || ''; }
   function placeName(g) { var n = g.city || g.country || g.cc || ''; return g.cc && n !== g.cc ? n + ', ' + g.cc : n; }
-  var MON = [['янв.', 'Jan'], ['февр.', 'Feb'], ['март', 'Mar'], ['апр.', 'Apr'], ['май', 'May'], ['июнь', 'Jun'], ['июль', 'Jul'],
-    ['авг.', 'Aug'], ['сент.', 'Sep'], ['окт.', 'Oct'], ['нояб.', 'Nov'], ['дек.', 'Dec']];
-  function monthShort(s) { var x = /^(\d{4})-(\d{2})$/.exec(s || ''), k = x ? +x[2] - 1 : -1; return MON[k] ? L(MON[k][0], MON[k][1]) + ' ' + x[1] : ''; }
+  var MON = [['янв.', localize('Jan')], ['февр.', localize('Feb')], ['март', localize('Mar')], ['апр.', localize('Apr')], ['май', localize('May')], ['июнь', localize('Jun')], ['июль', localize('Jul')],
+    ['авг.', localize('Aug')], ['сент.', localize('Sep')], ['окт.', localize('Oct')], ['нояб.', localize('Nov')], ['дек.', localize('Dec')]];
+  function monthShort(s) { var x = /^(\d{4})-(\d{2})$/.exec(s || ''), k = x ? +x[2] - 1 : -1; return MON[k] ? window.WTTheme.monthYear(L(MON[k][0], MON[k][1]), x[1]) : ''; }
   var SPECIAL = {
-    private: ['частный диапазон', 'private range'], cgnat: ['общий диапазон CGNAT', 'shared CGNAT range'], loopback: ['loopback', 'loopback'],
-    'link-local': ['локальный канал', 'link-local'], documentation: ['документация', 'documentation'], benchmarking: ['тестирование сетей', 'benchmarking'],
-    multicast: ['multicast', 'multicast'], reserved: ['резерв', 'reserved'], unspecified: ['адрес не задан', 'unspecified'], broadcast: ['широковещательный', 'broadcast'],
+    private: ['частный диапазон', localize('private range')], cgnat: ['общий диапазон CGNAT', localize('shared CGNAT range')], loopback: ['loopback', localize('loopback')],
+    'link-local': ['локальный канал', localize('link-local')], documentation: ['документация', localize('documentation')], benchmarking: ['тестирование сетей', localize('benchmarking')],
+    multicast: ['multicast', localize('multicast')], reserved: ['резерв', localize('reserved')], unspecified: ['адрес не задан', localize('unspecified')], broadcast: ['широковещательный', localize('broadcast')],
   };
   function specialName(k) { var s = SPECIAL[k]; return s ? L(s[0], s[1]) : String(k || ''); }
 
@@ -197,11 +198,11 @@
   function build() {
     stage = document.createElement('div');
     stage.className = 'mp-stage';
-    stage.innerHTML = '<div class="mp-map" tabindex="0" role="group" aria-label="' + esc(L('Карта маршрута', 'Route map')) + '">' +
+    stage.innerHTML = '<div class="mp-map" tabindex="0" role="group" aria-label="' + esc(L('Карта маршрута', localize('Route map'))) + '">' +
       '<canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas>' +
-      '<div class="mp-zoom" role="toolbar" aria-label="' + esc(L('Масштаб карты', 'Map zoom')) + '" hidden></div>' +
-      '<div class="mp-hint" aria-hidden="true" hidden>' + esc(L('Ctrl + колесо: масштаб', 'Ctrl + wheel: zoom')) + '</div>' +
-      '<div class="mp-empty" hidden></div><div class="mp-menu" role="menu" aria-label="' + esc(L('Дом на карте', 'Home on the map')) + '" hidden></div></div>' +
+      '<div class="mp-zoom" role="toolbar" aria-label="' + esc(L('Масштаб карты', localize('Map zoom'))) + '" hidden></div>' +
+      '<div class="mp-hint" aria-hidden="true" hidden>' + esc(L('Ctrl + колесо: масштаб', localize('Ctrl + wheel: zoom'))) + '</div>' +
+      '<div class="mp-empty" hidden></div><div class="mp-menu" role="menu" aria-label="' + esc(L('Дом на карте', localize('Home on the map'))) + '" hidden></div></div>' +
       '<aside class="mp-side"><section class="mp-panel"></section><section class="mp-rib"></section></aside>';
     mapEl = stage.firstChild; sideEl = stage.lastChild;
     panelEl = sideEl.firstChild; ribEl = sideEl.lastChild;
@@ -296,14 +297,14 @@
   }
   function emptyWhy(d) {
     var st = d.geo && d.geo.state;
-    if (st === 'missing') return L('База мест не установлена.', 'The places database is not installed.');
-    if (st === 'unreadable') return L('База мест не читается.', 'The places database cannot be read.');
+    if (st === 'missing') return L('База мест не установлена.', localize('The places database is not installed.'));
+    if (st === 'unreadable') return L('База мест не читается.', localize('The places database cannot be read.'));
     var withAddr = d.hops.filter(function (h) { return h.addr; });
-    if (!withAddr.length) return L('Хопы пока не ответили.', 'No hop has answered yet.');
+    if (!withAddr.length) return L('Хопы пока не ответили.', localize('No hop has answered yet.'));
     if (withAddr.every(function (h) { return h.geo && h.geo.special; })) {
-      return L('В маршруте только адреса вашей сети, провайдера и особых диапазонов: их мест в базе нет.', 'The route has only addresses of your network, your provider and special ranges: the database has no places for them.');
+      return L('В маршруте только адреса вашей сети, провайдера и особых диапазонов: их мест в базе нет.', localize('The route has only addresses of your network, your provider and special ranges: the database has no places for them.'));
     }
-    return L('В базе нет мест для адресов этого маршрута.', 'The database has no places for the addresses of this route.');
+    return L('В базе нет мест для адресов этого маршрута.', localize('The database has no places for the addresses of this route.'));
   }
   function nodeOf(ttl) { return sc ? sc.nodes.filter(function (n) { return n.ttl === ttl; })[0] || null : null; }
   function kindOf(ttl) { var n = nodeOf(ttl); return n ? n.kind : 'unknown'; }
@@ -325,7 +326,7 @@
       // drawn once per reason (and size or theme: the canvases were reset then)
       if (keys.empty !== d.empty || emptyEl.hidden || keys.cache !== 'empty') {
         sc = null;
-        emptyEl.innerHTML = '<div><h3>' + esc(L('Мест для этого маршрута нет', 'No places for this route')) + '</h3><p>' + esc(d.empty) + '</p></div>';
+        emptyEl.innerHTML = '<div><h3>' + esc(L('Мест для этого маршрута нет', localize('No places for this route'))) + '</h3><p>' + esc(d.empty) + '</p></div>';
         emptyEl.hidden = false;
         cx.forEach(function (c) { c.clearRect(0, 0, W, H); });
         keys.l0 = keys.l2 = keys.l1 = '';
@@ -468,12 +469,12 @@
       return '<button type="button" class="btn btn-sm btn-icon" data-mp-zoom="' + act + '" aria-label="' + esc(L(ru, en)) + '" title="' + esc(L(ru, en)) + '">' + inner + '</button>';
     }
     var fit = long
-      ? '<div class="seg" role="group" aria-label="' + esc(L('Что показать', 'What to show')) + '">' +
-        '<button type="button" data-mp-zoom="main" aria-pressed="false">' + esc(L('Основной участок', 'Main part')) + '</button>' +
-        '<button type="button" data-mp-zoom="all" aria-pressed="false">' + esc(L('Весь маршрут', 'Whole route')) + '</button></div>'
-      : '<button type="button" class="btn btn-sm" data-mp-zoom="fit">' + esc(L('Вписать маршрут', 'Fit the route')) + '</button>';
-    return fit + b('out', 'Отдалить', 'Zoom out', '<svg class="ico" viewBox="0 0 16 16"' + ZI + '><path d="M3.5 8h9"/></svg>') +
-      b('in', 'Приблизить', 'Zoom in', '<svg class="ico" viewBox="0 0 16 16"' + ZI + '><path d="M8 3.5v9M3.5 8h9"/></svg>');
+      ? '<div class="seg" role="group" aria-label="' + esc(L('Что показать', localize('What to show'))) + '">' +
+        '<button type="button" data-mp-zoom="main" aria-pressed="false">' + esc(L('Основной участок', localize('Main part'))) + '</button>' +
+        '<button type="button" data-mp-zoom="all" aria-pressed="false">' + esc(L('Весь маршрут', localize('Whole route'))) + '</button></div>'
+      : '<button type="button" class="btn btn-sm" data-mp-zoom="fit">' + esc(L('Вписать маршрут', localize('Fit the route'))) + '</button>';
+    return fit + b('out', 'Отдалить', localize('Zoom out'), '<svg class="ico" viewBox="0 0 16 16"' + ZI + '><path d="M3.5 8h9"/></svg>') +
+      b('in', 'Приблизить', localize('Zoom in'), '<svg class="ico" viewBox="0 0 16 16"' + ZI + '><path d="M8 3.5v9M3.5 8h9"/></svg>');
   }
   // The zoom's box on the map, bottom right (map.css .mp-zoom), in the band the fit keeps free for the legend, where
   // the pointer of a long route to the west (Europe to the Americas) does not run into it; the callouts, the degree
@@ -497,7 +498,7 @@
     if (!w) {
       font(c, 12, SYS);
       var tw = function (s) { return Math.ceil(c.measureText(s).width) + 20; };
-      w = (long ? 6 + tw(L('Основной участок', 'Main part')) + tw(L('Весь маршрут', 'Whole route')) : tw(L('Вписать маршрут', 'Fit the route'))) + 64;
+      w = (long ? 6 + tw(L('Основной участок', localize('Main part'))) + tw(L('Весь маршрут', localize('Whole route'))) : tw(L('Вписать маршрут', localize('Fit the route')))) + 64;
     }
     // (to the map's edges: 8 px of margin there and 4 px around)
     return { x: W - w - 12, y: H - h - 12, w: w + 12, h: h + 12 };
@@ -634,13 +635,13 @@
   // The place label of a hop; hops in a row with the same label share one callout row.
   function labelOf(h, d) {
     var k = kindOf(h.ttl), g = h.geo || {};
-    if (k === 'own') return { key: 'own', parts: [{ t: L('ваша сеть', 'your network') }].concat(d.manual ? [{ t: L('(дом задан вручную)', '(home set by hand)'), c: C.text }] : []) };
-    if (k === 'city') return { key: 'c:' + g.city + g.cc + (h.dest ? ':d' : ''), main: true, rtt: true, parts: [{ t: placeName(g) }].concat(h.dest ? [{ t: L('цель', 'destination'), c: C.text }] : []) };
+    if (k === 'own') return { key: 'own', parts: [{ t: L('ваша сеть', localize('your network')) }].concat(d.manual ? [{ t: L('(дом задан вручную)', localize('(home set by hand)')), c: C.text }] : []) };
+    if (k === 'city') return { key: 'c:' + g.city + g.cc + (h.dest ? ':d' : ''), main: true, rtt: true, parts: [{ t: placeName(g) }].concat(h.dest ? [{ t: L('цель', localize('destination')), c: C.text }] : []) };
     if (k === 'country') return { key: 'k:' + g.cc, main: true, rtt: true, parts: [{ t: placeName(g) }] };
-    if (k === 'anchored') return { key: 'a:' + h.ttl, rtt: true, parts: [{ t: h.addr, f: 'mono' }, { t: L('цель, вероятно anycast', 'destination, likely anycast'), c: C.text }] };
-    if (k === 'impossible') return { key: 'i:' + h.ttl, main: true, rtt: true, parts: [{ t: L('место неизвестно', 'place unknown') }] };
+    if (k === 'anchored') return { key: 'a:' + h.ttl, rtt: true, parts: [{ t: h.addr, f: 'mono' }, { t: L('цель, вероятно anycast', localize('destination, likely anycast')), c: C.text }] };
+    if (k === 'impossible') return { key: 'i:' + h.ttl, main: true, rtt: true, parts: [{ t: L('место неизвестно', localize('place unknown')) }] };
     if (!h.addr) return { key: 's:' + h.status, parts: [{ t: stWord(h.status, d.m), c: C.text }] };
-    return { key: 'n', main: true, rtt: true, parts: [{ t: L('место неизвестно', 'place unknown') }] };
+    return { key: 'n', main: true, rtt: true, parts: [{ t: L('место неизвестно', localize('place unknown')) }] };
   }
   function badgeOf(h, d) { return { ttl: h.ttl, status: h.status, sel: h.ttl === d.sel }; }
   function notesOf(run, d) {
@@ -651,21 +652,21 @@
       if (h.origin) out.push({ parts: lead(C['loss-text']).concat([{ t: stOf(h, d.m), c: C['loss-text'] }]) });
       if (h.status === 'partial') {
         out.push({ parts: lead(C['partial-text']).concat([{ t: stWord('partial', d.m), c: C['partial-text'] }]) });
-        if (h.s) out.push({ indent: pre, parts: [{ t: pctT(h.s.noReplyPct), f: 'mono', c: C.text }, { t: L('проб без ответа', 'of probes unanswered'), c: C.text }] });
+        if (h.s) out.push({ indent: pre, parts: [{ t: pctT(h.s.noReplyPct), f: 'mono', c: C.text }, { t: L('проб без ответа', localize('of probes unanswered')), c: C.text }] });
       }
       if (h.status === 'unreachable') out.push({ parts: lead(C.text).concat([{ t: stWord('unreachable', d.m), c: C.text }]) });
       // (the picture for publication leaves out the distances from home: they would point at it)
       if (k === 'impossible' && fin(g.distKm)) {
-        out.push({ parts: [{ t: L('база: ', 'database: ') + placeName(g) + (d.mask ? L(': невозможно', ': impossible') : L(': невозможно,', ': impossible,')), c: C.text }] });
-        if (!d.mask) out.push({ parts: [{ t: kmT(g.distKm) + L(' требуют от ', ' need at least ') + msT(g.vacuumMs), c: C.text }] });
+        out.push({ parts: [{ t: L('база: ', localize('database: ')) + placeName(g) + (d.mask ? L(': невозможно', localize(': impossible')) : L(': невозможно,', localize(': impossible,'))), c: C.text }] });
+        if (!d.mask) out.push({ parts: [{ t: kmT(g.distKm) + L(' требуют от ', localize(' need at least ')) + msT(g.vacuumMs), c: C.text }] });
       }
       if (k === 'city' && g.verdict === 'doubtful' && fin(g.distKm)) {
-        out.push({ parts: [{ t: L('база: ', 'database: ') + placeName(g) + (d.mask ? L(': сомнительно', ': doubtful') : L(': сомнительно,', ': doubtful,')), c: C.text }] });
-        if (!d.mask) out.push({ parts: [{ t: kmT(g.distKm) + L(' по волокну требуют от ', ' in fibre need at least ') + msT(g.fiberMs), c: C.text }] });
+        out.push({ parts: [{ t: L('база: ', localize('database: ')) + placeName(g) + (d.mask ? L(': сомнительно', localize(': doubtful')) : L(': сомнительно,', localize(': doubtful,'))), c: C.text }] });
+        if (!d.mask) out.push({ parts: [{ t: kmT(g.distKm) + L(' по волокну требуют от ', localize(' in fibre need at least ')) + msT(g.fiberMs), c: C.text }] });
       }
       // (not for a place the picture shows at the country level: its city is known, only hidden)
-      if (k === 'country' && !only && !h.cityHidden) { only = true; out.push({ parts: [{ t: L('известна только страна', 'only the country is known'), c: C.text }] }); }
-      if (k === 'anchored') out.push({ parts: [{ t: L('показана у последнего точного хопа', 'shown at the last hop with a known place'), c: C.text }] });
+      if (k === 'country' && !only && !h.cityHidden) { only = true; out.push({ parts: [{ t: L('известна только страна', localize('only the country is known')), c: C.text }] }); }
+      if (k === 'anchored') out.push({ parts: [{ t: L('показана у последнего точного хопа', localize('shown at the last hop with a known place')), c: C.text }] });
     });
     return out;
   }
@@ -753,8 +754,8 @@
       out.push({ key: 'edge', g: null, p: sc.edge.point, r0: 10, rm: 8, tan: [Math.cos(sc.edge.angle), Math.sin(sc.edge.angle)], prio: (own ? own.prio : 2) - 0.1, first: t.ttl,
         badges: [badgeOf(t, d)],
         rows: [
-          { badges: [badgeOf(t, d)], parts: [{ t: L('по базе ', 'database says ') + placeName(g2) + L(': невозможно', ': impossible') }] },
-          { parts: [{ t: d.mask ? L('ответ за ', 'reply in ') + msT(g2.rttMs) : kmT(g2.distKm) + L(', свету нужно от ', ': light needs at least ') + msT(g2.vacuumMs) + L(', ответ за ', ', reply in ') + msT(g2.rttMs), c: C.text }] },
+          { badges: [badgeOf(t, d)], parts: [{ t: L('по базе ', localize('database says ')) + placeName(g2) + L(': невозможно', localize(': impossible')) }] },
+          { parts: [{ t: d.mask ? L('ответ за ', localize('reply in ')) + msT(g2.rttMs) : kmT(g2.distKm) + L(', свету нужно от ', localize(': light needs at least ')) + msT(g2.vacuumMs) + L(', ответ за ', localize(', reply in ')) + msT(g2.rttMs), c: C.text }] },
         ] });
     }
     var fj = sc.far ? farJob(d) : null;
@@ -779,14 +780,14 @@
     });
     var rows = [
       { badges: bs, parts: [{ t: '→' + (to ? ' ' + to : '') }] },
-      { parts: [{ t: L('около ', 'about ') + kmT(Math.round(e.km / 100) * 100) + L(' от хопа ', ' from hop ') + e.lastTtl, c: C.text }] },
+      { parts: [{ t: L('около ', localize('about ')) + kmT(Math.round(e.km / 100) * 100) + L(' от хопа ', localize(' from hop ')) + e.lastTtl, c: C.text }] },
     ];
     hs.forEach(function (h) {
       if (h.ttl === d.sel) pr = -0.1;
       if (h.origin) rows.push({ parts: [{ t: h.ttl + ':', f: 'monoS', c: C['loss-text'], gap: 5 }, { t: stOf(h, d.m), c: C['loss-text'] }] });
     });
     var a = e.anchored != null ? d.byTtl[e.anchored] : null;
-    if (a) rows.push({ parts: [{ t: a.ttl + ':', f: 'monoS', c: C.text, gap: 5 }, { t: L('по базе ', 'database says ') + placeName(a.geo || {}) + L(': невозможно', ': impossible'), c: C.text }] });
+    if (a) rows.push({ parts: [{ t: a.ttl + ':', f: 'monoS', c: C.text, gap: 5 }, { t: L('по базе ', localize('database says ')) + placeName(a.geo || {}) + L(': невозможно', localize(': impossible')), c: C.text }] });
     return { key: 'far', g: null, p: e.point, r0: 10, rm: 8, tan: [Math.cos(e.angle), Math.sin(e.angle)], prio: pr, first: hs[0].ttl, badges: bs, rows: rows,
       compact: [{ badges: bs, parts: [{ t: '→' + (cn ? ' ' + cn : '') }] }] };
   }
@@ -981,11 +982,11 @@
   // ---------- legend, scale and sources, degree labels ----------
   function legendLayout(c, m) {
     var pad = 8, rows = [
-      { k: L('Место', 'Place'), items: [['home', L('ваша сеть', 'your network')], ['city', L('город', 'city')], ['country', L('страна', 'country')],
-        ['unknown', L('неизвестно', 'unknown')], ['impossible', L('невозможно', 'impossible')]] },
-      { k: L('Статус', 'Status'), items: [['loss', stWord('loss', m)], ['partial', stWord('partial', m)], ['silent', stWord('silent', m)]] },
-      { k: L('Линия', 'Line'), items: [['solid', L('места известны', 'places known')], ['dashed', L('место соседа неизвестно', "neighbour's place unknown")]] },
-      { k: '', items: [['ttl', L('номер хопа, как в таблице', 'hop number, as in the table')]] },
+      { k: L('Место', localize('Place')), items: [['home', L('ваша сеть', localize('your network'))], ['city', L('город', localize('city'))], ['country', L('страна', localize('country'))],
+        ['unknown', L('неизвестно', localize('unknown'))], ['impossible', L('невозможно', localize('impossible'))]] },
+      { k: L('Статус', localize('Status')), items: [['loss', stWord('loss', m)], ['partial', stWord('partial', m)], ['silent', stWord('silent', m)]] },
+      { k: L('Линия', localize('Line')), items: [['solid', L('места известны', localize('places known'))], ['dashed', L('место соседа неизвестно', localize("neighbour's place unknown"))]] },
+      { k: '', items: [['ttl', L('номер хопа, как в таблице', localize('hop number, as in the table'))]] },
     ];
     font(c, 12, SYS);
     var kW = Math.max.apply(null, rows.map(function (r) { return c.measureText(r.k).width; })) + 12, maxW = W - 16 - pad * 2 - kW, lines = [];
@@ -1000,7 +1001,7 @@
       lines.push(cur);
     });
     // the picture has the credit in its sources line
-    var credit = XP ? '' : 'IP Geolocation by DB-IP (db-ip.com), CC BY 4.0';
+    var credit = XP ? '' : localize('IP Geolocation by DB-IP (db-ip.com), CC BY 4.0');
     font(c, 11, SYS);
     var crw = c.measureText(credit).width;
     var w = Math.ceil(pad * 2 + Math.max(kW + Math.max.apply(null, lines.map(function (l) { return l.w; })), crw)), h = pad * 2 + lines.length * 20 + (credit ? 12 : -4);
@@ -1047,11 +1048,11 @@
     var a = proj([mid[0], lat]), b = proj([mid[0] + dLon, lat]), px100 = a && b ? G.dist(a, b) : 50, km = 10;
     [10, 20, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000].forEach(function (k) { if (px100 * k / 100 <= 140) km = k; });
     var len = Math.max(8, Math.round(px100 * km / 100)), short = kmT(km);
-    var label = short + ' ' + L('(на ', '(at ') + Math.abs(lat) + '°' + NB + ns(lat) + ')';
+    var label = short + ' ' + L('(на ', localize('(at ')) + Math.abs(lat) + '°' + NB + ns(lat) + ')';
     // the month of the database in use only: an unreadable set has a month too (Snapshot.geo)
     var geo = d.geo, mo = geo && geo.state === 'ok' && geo.month ? ' ' + monthShort(geo.month) : '', sim = geo && geo.state === 'simulated';
-    var nat = L('суша Natural Earth', 'land: Natural Earth'), grid = L('сетка ', 'grid ') + step + '°';
-    var ip = sim ? L('места: имитация', 'places: simulated') : 'IP: DB-IP' + mo;
+    var nat = L('суша Natural Earth', localize('land: Natural Earth')), grid = L('сетка ', localize('grid ')) + step + '°';
+    var ip = sim ? L('места: имитация', localize('places: simulated')) : localize('IP: DB-IP') + mo;
     font(c, 11, MONO);
     var x1 = W - 14, y = 30;
     function plate(lb, lines) {
@@ -1147,12 +1148,12 @@
   // Why no packet moves (the whole route is shown): paused with the button, or because the system asks for less
   // motion; a picked period; the target on pause. null: the packet follows the rounds.
   var WHY = {
-    paused: L('пауза, маршрут показан целиком', 'paused, whole route shown'),
-    calm: L('анимация выключена в системе', 'animation is off in the system'),
-    range: L('выделен период, маршрут показан целиком', 'period selected, whole route shown'),
-    target: L('цель на паузе, маршрут показан целиком', 'target paused, whole route shown'),
-    whole: L('маршрут показан целиком', 'whole route shown'),
-    wait: L('ждет следующий раунд', 'waiting for the next round'),
+    paused: L('пауза, маршрут показан целиком', localize('paused, whole route shown')),
+    calm: L('анимация выключена в системе', localize('animation is off in the system')),
+    range: L('выделен период, маршрут показан целиком', localize('period selected, whole route shown')),
+    target: L('цель на паузе, маршрут показан целиком', localize('target paused, whole route shown')),
+    whole: L('маршрут показан целиком', localize('whole route shown')),
+    wait: L('ждет следующий раунд', localize('waiting for the next round')),
   };
   function staticWhy(d) {
     if (paused) return calm ? WHY.calm : WHY.paused;
@@ -1164,11 +1165,11 @@
   // go under it. The picture has no readout.
   function hudBox(c, d) {
     if (XP) return { x: 8, y: 8, w: 0, h: 0 };
-    var rn = { t: L('раунд ', 'round ') + Math.max(99999, an.n, d.m.rounds || 0), c: C.muted }, mx = d.hops.length ? d.hops[d.hops.length - 1].ttl : 1, w = 0;
-    Object.keys(WHY).map(function (k) { return [{ t: L('пакет', 'packet') }, { t: WHY[k] }]; }).concat([
-      [rn, { t: L('хоп ', 'hop ') + mx + ' → ' + mx, f: 'mono' }, { t: 'RTT ' + ms1(999.9), f: 'mono' }],
-      [rn, { t: L('потеря на хопе ', 'lost at hop ') + mx }, { t: L('ответа нет', 'no reply') }],
-      [rn, { t: L('ответ цели', 'target replied') }, { t: ms1(999.9), f: 'mono' }],
+    var rn = { t: L('раунд ', localize('round ')) + Math.max(99999, an.n, d.m.rounds || 0), c: C.muted }, mx = d.hops.length ? d.hops[d.hops.length - 1].ttl : 1, w = 0;
+    Object.keys(WHY).map(function (k) { return [{ t: L('пакет', localize('packet')) }, { t: WHY[k] }]; }).concat([
+      [rn, { t: L('хоп ', localize('hop ')) + mx + ' → ' + mx, f: 'mono' }, { t: 'RTT ' + ms1(999.9), f: 'mono' }],
+      [rn, { t: L('потеря на хопе ', localize('lost at hop ')) + mx }, { t: L('ответа нет', localize('no reply')) }],
+      [rn, { t: L('ответ цели', localize('target replied')) }, { t: ms1(999.9), f: 'mono' }],
     ]).forEach(function (ps) { w = Math.max(w, ps.reduce(function (s, p) { return s + partW(c, p) + 10; }, -10) + 16); });
     return { x: 8, y: 8, w: Math.ceil(w), h: 28 };
   }
@@ -1237,10 +1238,10 @@
   // The packet's head: a diamond on a sea-coloured knockout, so it reads over the route.
   function head(c, p) { c.fillStyle = C.well; diamond(c, p[0], p[1], 8.5); c.fillStyle = C.packet; diamond(c, p[0], p[1], 5.5); }
   function hudRound(c, R) {
-    var rn = { t: L('раунд ', 'round ') + R.n, c: C.muted };
-    if (R.li != null) hudLine(c, [rn, { t: L('потеря на хопе ', 'lost at hop ') + R.li, c: C['loss-text'] }, { t: L('ответа нет', 'no reply'), c: C.text }]);
+    var rn = { t: L('раунд ', localize('round ')) + R.n, c: C.muted };
+    if (R.li != null) hudLine(c, [rn, { t: L('потеря на хопе ', localize('lost at hop ')) + R.li, c: C['loss-text'] }, { t: L('ответа нет', localize('no reply')), c: C.text }]);
     else {
-      hudLine(c, [rn, { t: R.dest ? L('ответ цели', 'target replied') : L('ответ хопа ', 'reply from hop ') + R.endTtl, c: C.text }]
+      hudLine(c, [rn, { t: R.dest ? L('ответ цели', localize('target replied')) : L('ответ хопа ', localize('reply from hop ')) + R.endTtl, c: C.text }]
         .concat(R.ms != null ? [{ t: ms1(R.ms), f: 'mono', c: C.title }] : []));
     }
   }
@@ -1261,7 +1262,7 @@
     });
     head(c, pastFar(pos.p, pos.nextTtl) ? sc.far.point : pos.p);
     // ttl 0 is the home: «дом → 1» for the first moments of a round
-    hudLine(c, [{ t: L('раунд ', 'round ') + R.n, c: C.muted }, { t: (pos.lastTtl ? L('хоп ', 'hop ') + pos.lastTtl : L('дом', 'home')) + ' → ' + (pos.nextTtl != null ? pos.nextTtl : pos.lastTtl), f: 'mono', c: C.text },
+    hudLine(c, [{ t: L('раунд ', localize('round ')) + R.n, c: C.muted }, { t: (pos.lastTtl ? L('хоп ', localize('hop ')) + pos.lastTtl : L('дом', localize('home'))) + ' → ' + (pos.nextTtl != null ? pos.nextTtl : pos.lastTtl), f: 'mono', c: C.text },
       { t: 'RTT ' + ms1(r), f: 'mono', c: C.title }]);
     return { ttl: pos.lastTtl || null, lost: false };
   }
@@ -1285,7 +1286,7 @@
     return moving ? FRAME : Math.max(1, Math.ceil((R.end - t) * 1000));
   }
   function hudIdle(c, why) {
-    var pk = { t: L('пакет', 'packet'), c: C.muted };
+    var pk = { t: L('пакет', localize('packet')), c: C.muted };
     if (why || hold) hudLine(c, [pk, { t: why || WHY.whole, c: C.text }]);
     else if (an.last) hudRound(c, an.last);
     else hudLine(c, [pk, { t: WHY.wait, c: C.text }]);
@@ -1405,10 +1406,10 @@
     var top = niceUp(Math.max(fib, meas, vac, 1) * 1.08, true), step = niceUp(top / 7), by = 19, s = '';
     function sx(v) { return Math.max(0, Math.min(Wg - 1, Math.round(v / top * (Wg - 1)))); }
     font(c, 12, SYS);
-    var head = L('RTT, мс: физика и замер', 'RTT, ms: physics vs measured'), hw = c.measureText(head).width;
+    var head = L('RTT, мс: физика и замер', localize('RTT, ms: physics vs measured')), hw = c.measureText(head).width;
     s += '<text class="g-k" x="0" y="11">' + esc(head) + '</text>';
     if (meas > fib) {
-      var ex = L('лишние ', 'extra ') + dec(meas - fib) + NB + L('мс', 'ms'), exw = c.measureText(ex).width;
+      var ex = L('лишние ', localize('extra ')) + dec(meas - fib) + NB + L('мс', 'ms'), exw = c.measureText(ex).width;
       s += '<text class="g-x" x="' + Math.min(Wg, Math.max(sx(meas), hw + 12 + exw)) + '" y="11" text-anchor="end">' + esc(ex) + '</text>';
     }
     s += '<rect class="g-fib" x="0" y="' + by + '" width="' + sx(fib) + '" height="12"/>';
@@ -1418,9 +1419,9 @@
     for (var v = 0; v <= top + 1e-9; v += step) s += '<rect class="g-tick" x="' + Math.min(sx(v), Wg - 1) + '" y="' + (by + 14) + '" width="1" height="3"/>';
     font(c, 11, MONO);
     var labs = [
-      { v: meas, t: dec(meas) + ' ' + L('замер', 'measured'), cls: 'g-lm' },
-      { v: fib, t: dec(fib) + ' ' + L('волокно', 'fibre'), cls: 'g-l' },
-      { v: vac, t: dec(vac) + ' ' + L('вакуум', 'vacuum'), cls: 'g-l', mid: true },
+      { v: meas, t: dec(meas) + ' ' + L('замер', localize('measured')), cls: 'g-lm' },
+      { v: fib, t: dec(fib) + ' ' + L('волокно', localize('fibre')), cls: 'g-l' },
+      { v: vac, t: dec(vac) + ' ' + L('вакуум', localize('vacuum')), cls: 'g-l', mid: true },
       { v: 0, t: '0', cls: 'g-l0', one: true },
       { v: top, t: nf(top), cls: 'g-l0', end: true, one: true },
     ], rows = [[], []], used = 0;
@@ -1437,45 +1438,45 @@
       }
     });
     var Hg = by + 34 + used * 13;
-    var aria = L('RTT: минимум по физике ', 'RTT: physical minimum ') + ms1(fib) + L(', измерено ', ', measured ') + ms1(meas) +
-      (meas > fib ? L(', лишние ', ', extra ') + ms1(meas - fib) : '');
+    var aria = L('RTT: минимум по физике ', localize('RTT: physical minimum ')) + ms1(fib) + L(', измерено ', localize(', measured ')) + ms1(meas) +
+      (meas > fib ? L(', лишние ', localize(', extra ')) + ms1(meas - fib) : '');
     return '<div class="mp-gauge"><svg width="' + Wg + '" height="' + Hg + '" viewBox="0 0 ' + Wg + ' ' + Hg + '" role="img" aria-label="' + esc(aria) + '">' + s + '</svg></div>';
   }
   function placeHtml(h, g, d) {
-    if (!h.addr) return esc(L('Адреса нет: ', 'No address: ') + stWord(h.status, d.m) + L('. Место неизвестно.', '. The place is unknown.'));
+    if (!h.addr) return esc(L('Адреса нет: ', localize('No address: ')) + stWord(h.status, d.m) + L('. Место неизвестно.', localize('. The place is unknown.')));
     // Without a usable database the core still sends a place for every hop with an address: level none for those it
     // would look up. Own hops and special ranges keep their own text below.
     var st = d.geo && d.geo.state;
     if (!g || (g.level === 'none' && !g.special)) {
-      if (st === 'missing') return esc(L('База мест не установлена.', 'The places database is not installed.'));
-      if (st === 'unreadable') return esc(L('База мест не читается.', 'The places database cannot be read.'));
-      if (!g) return esc(L('Места для этого адреса нет.', 'No place for this address.'));
+      if (st === 'missing') return esc(L('База мест не установлена.', localize('The places database is not installed.')));
+      if (st === 'unreadable') return esc(L('База мест не читается.', localize('The places database cannot be read.')));
+      if (!g) return esc(L('Места для этого адреса нет.', localize('No place for this address.')));
     }
     if (g.level === 'own') {
       if (d.home) {
         return esc(L('Адрес вашей сети или сети провайдера (' + specialName(g.special) + '): база таких мест не знает, хоп показан у дома.',
-          'An address of your network or your provider (' + specialName(g.special) + '): the database has no places for these, the hop is shown at home.'));
+          localize('An address of your network or your provider (') + specialName(g.special) + localize('): the database has no places for these, the hop is shown at home.')));
       }
       // No home (no public city before the target, none set by hand): own hops sit at the first known place.
-      return esc(L('Адрес вашей сети или сети провайдера (' + specialName(g.special) + '): база таких мест не знает.', 'An address of your network or your provider (' +
-        specialName(g.special) + '): the database has no places for these.') + (d.empty ? '' : ' ' + L('Дома на карте нет, хоп показан у первого известного места.',
-        'There is no home on the map, the hop is shown at the first known place.')));
+      return esc(L('Адрес вашей сети или сети провайдера (' + specialName(g.special) + '): база таких мест не знает.', localize('An address of your network or your provider (') +
+        specialName(g.special) + localize('): the database has no places for these.')) + (d.empty ? '' : ' ' + L('Дома на карте нет, хоп показан у первого известного места.',
+        localize('There is no home on the map, the hop is shown at the first known place.'))));
     }
     if (g.level === 'none') {
-      return esc(g.special ? L('Адрес из особого диапазона (' + specialName(g.special) + '): место не ищется.', 'An address from a special range (' + specialName(g.special) + '): no place is looked up.')
-        : L('В базе нет места для этого адреса.', 'The database has no place for this address.'));
+      return esc(g.special ? L('Адрес из особого диапазона (' + specialName(g.special) + '): место не ищется.', localize('An address from a special range (') + specialName(g.special) + localize('): no place is looked up.'))
+        : L('В базе нет места для этого адреса.', localize('The database has no place for this address.')));
     }
-    var s = esc(L('Место по базе: ', 'Database place: ')) + '<b>' + esc(placeName(g)) + '</b>';
-    if (g.level === 'country') s += esc(L(', известна только страна. Проверке скоростью света нужен город.', ', only the country is known. The speed-of-light check needs a city.'));
+    var s = esc(L('Место по базе: ', localize('Database place: '))) + '<b>' + esc(placeName(g)) + '</b>';
+    if (g.level === 'country') s += esc(L(', известна только страна. Проверке скоростью света нужен город.', localize(', only the country is known. The speed-of-light check needs a city.')));
     else {
-      s += esc(L(', город. ', ', city. '));
-      if (g.verdict === 'ok') s += esc(L('Проверка скоростью света пройдена.', 'Speed-of-light check passed.'));
-      else if (g.verdict === 'doubtful') s += esc(L('Ответ пришел быстрее, чем свет прошел бы туда и обратно по волокну: место сомнительно.', 'The reply came faster than light could go there and back through fibre: the place is doubtful.'));
+      s += esc(L(', город. ', localize(', city. ')));
+      if (g.verdict === 'ok') s += esc(L('Проверка скоростью света пройдена.', localize('Speed-of-light check passed.')));
+      else if (g.verdict === 'doubtful') s += esc(L('Ответ пришел быстрее, чем свет прошел бы туда и обратно по волокну: место сомнительно.', localize('The reply came faster than light could go there and back through fibre: the place is doubtful.')));
       else if (g.verdict === 'impossible') {
         s += esc(L('Свет не успел бы дойти туда и обратно за ' + ms1(g.rttMs) + ': место в базе неверно' + (h.dest ? ', цель, вероятно, anycast.' : '.'),
-          'Light could not get there and back in ' + ms1(g.rttMs) + ': the database place is wrong' + (h.dest ? ', the destination is likely anycast.' : '.')));
-      } else if (!d.home) s += esc(L('Дом неизвестен, проверять не от чего.', 'The home is unknown, nothing to check against.'));
-      else s += esc(L('Ответов нет, проверять нечем.', 'No replies to check with.'));
+          localize('Light could not get there and back in ') + ms1(g.rttMs) + localize(': the database place is wrong') + (h.dest ? localize(', the destination is likely anycast.') : '.')));
+      } else if (!d.home) s += esc(L('Дом неизвестен, проверять не от чего.', localize('The home is unknown, nothing to check against.')));
+      else s += esc(L('Ответов нет, проверять нечем.', localize('No replies to check with.')));
     }
     if (fin(g.lat) && fin(g.lon)) s += '<br><span class="mono">' + esc(latT(g.lat, 2) + NB + NB + NB + lonT(g.lon, 2)) + '</span>';
     return s;
@@ -1485,31 +1486,31 @@
     if (!h) return '';
     var m = d.m, g = h.geo || null, nm = nameOf(h), stk = h.origin || h.status === 'loss' ? 'loss' : h.status === 'partial' ? 'partial' : 'other';
     var out = '<div class="mp-ph"><span class="mp-ttl mono">' + esc(h.ttl) + '</span><div class="mp-id">' +
-      '<div class="mp-name mono">' + esc(nm || h.addr || L('адрес неизвестен', 'address unknown')) + '</div>' +
+      '<div class="mp-name mono">' + esc(nm || h.addr || L('адрес неизвестен', localize('address unknown'))) + '</div>' +
       (nm && h.addr ? '<div class="mp-addr mono">' + esc(h.addr) + '</div>' : '') + '</div>' +
       '<span class="mp-state s-' + stk + '">' + mk(h.status) + esc(stOf(h, m)) + '</span></div>';
     var cells = [], phys = !!(g && fin(g.distKm) && fin(g.fiberMs) && fin(g.vacuumMs));
     if (phys) {
-      cells.push(cell(L('От старта', 'From start'), thou(g.distKm), L('км', 'km'),
-        d.manual ? L('(дом задан вручную)', '(home set by hand)') : L('от ' + (d.home && d.home.city || 'дома') + ', по кратчайшей', 'from ' + (d.home && d.home.city || 'home') + ', great circle')));
-      cells.push(cell(L('Минимум по физике', 'Physical minimum'), dec(g.fiberMs), L('мс', 'ms'), L('волокно; ', 'fibre; ') + ms1(g.vacuumMs) + L(' вакуум', ' vacuum')));
+      cells.push(cell(L('От старта', localize('From start')), thou(g.distKm), L('км', 'km'),
+        d.manual ? L('(дом задан вручную)', localize('(home set by hand)')) : L('от ' + (d.home && d.home.city || 'дома') + ', по кратчайшей', localize('from ') + (d.home && d.home.city || 'home') + localize(', great circle'))));
+      cells.push(cell(L('Минимум по физике', localize('Physical minimum')), dec(g.fiberMs), L('мс', 'ms'), L('волокно; ', localize('fibre; ')) + ms1(g.vacuumMs) + L(' вакуум', localize(' vacuum'))));
     }
     var meas = g && fin(g.rttMs) ? g.rttMs : h.full && fin(h.full.min) ? h.full.min : null;
-    if (meas != null) cells.push(cell(L('Измерено', 'Measured'), dec(meas), L('мс', 'ms'), L('мин. RTT за ', 'min RTT over ') + winOf(m)));
-    if (phys && g.verdict === 'ok' && fin(g.extraMs)) cells.push(cell(L('Лишняя задержка', 'Extra delay'), '+' + dec(g.extraMs), L('мс', 'ms'), L('сверх волокна', 'above fibre')));
+    if (meas != null) cells.push(cell(L('Измерено', localize('Measured')), dec(meas), L('мс', 'ms'), L('мин. RTT за ', localize('min RTT over ')) + winOf(m)));
+    if (phys && g.verdict === 'ok' && fin(g.extraMs)) cells.push(cell(L('Лишняя задержка', localize('Extra delay')), '+' + dec(g.extraMs), L('мс', 'ms'), L('сверх волокна', localize('above fibre'))));
     else if (phys && (g.verdict === 'impossible' || g.verdict === 'doubtful')) {
       var bad = g.verdict === 'impossible';
-      cells.push(cell(L('Проверка', 'Check'), bad ? L('невозможно', 'impossible') : L('сомнительно', 'doubtful'), '',
-        bad ? L('быстрее света', 'faster than light') : L('быстрее, чем по волокну', 'faster than fibre'), bad ? 't-loss' : 't-part'));
+      cells.push(cell(L('Проверка', localize('Check')), bad ? L('невозможно', localize('impossible')) : L('сомнительно', localize('doubtful')), '',
+        bad ? L('быстрее света', localize('faster than light')) : L('быстрее, чем по волокну', localize('faster than fibre')), bad ? 't-loss' : 't-part'));
     }
     if (h.s) {
       var sent = h.s.sent != null ? h.s.sent : m.rounds, nr = h.status === 'partial' && h.s.noReplyPct > 0;
-      cells.push(cell(L('Потери', 'Loss'), dec(h.s.lossPct), '%', L('из ' + thou(sent) + ' проб', 'of ' + thou(sent) + ' probes') +
-        (nr ? L(', без ответа ' + pctT(h.s.noReplyPct), ', ' + pctT(h.s.noReplyPct) + ' unanswered') : ''), h.s.lossPct > 0 ? 't-loss' : ''));
+      cells.push(cell(L('Потери', localize('Loss')), dec(h.s.lossPct), '%', L('из ' + thou(sent) + ' проб', localize('of ') + thou(sent) + localize(' probes')) +
+        (nr ? L(', без ответа ' + pctT(h.s.noReplyPct), ', ' + pctT(h.s.noReplyPct) + localize(' unanswered')) : ''), h.s.lossPct > 0 ? 't-loss' : ''));
     }
     if (g && (g.asn || g.cc)) {
-      cells.push(g.asn ? cell(L('AS, страна', 'AS, country'), 'AS' + g.asn, '', [g.asOrg, g.cc].filter(Boolean).join(', '))
-        : cell(L('Страна', 'Country'), g.cc, '', g.country || ''));
+      cells.push(g.asn ? cell(L('AS, страна', localize('AS, country')), 'AS' + g.asn, '', [g.asOrg, g.cc].filter(Boolean).join(', '))
+        : cell(L('Страна', localize('Country')), g.cc, '', g.country || ''));
     }
     out += '<div class="mp-read">' + cells.join('') + '</div>';
     if (phys && meas != null) out += gaugeHtml(g, meas);
@@ -1531,9 +1532,9 @@
   function setText(el, t) { if (el.textContent !== t) el.textContent = t; }
   function setAttr(el, k, v) { if (el.getAttribute(k) !== v) el.setAttribute(k, v); }
   function ribBuild() {
-    ribEl.innerHTML = '<div class="mp-rh"><h3>' + esc(L('Лента хопов', 'Hops')) + '</h3><span></span></div>' +
-      '<div class="mp-rows" role="listbox" aria-label="' + esc(L('Хопы', 'Hops')) + '"><div class="mp-row hd" aria-hidden="true"><span class="n">#</span><span>' + esc(L('адрес', 'address')) +
-      '</span><span class="r">' + esc(L('мин', 'min')) + '</span><span class="l">' + esc(L('потери', 'loss')) + '</span><span class="g"></span><span class="s">' + esc(L('статус', 'status')) + '</span></div></div>';
+    ribEl.innerHTML = '<div class="mp-rh"><h3>' + esc(L('Лента хопов', localize('Hops'))) + '</h3><span></span></div>' +
+      '<div class="mp-rows" role="listbox" aria-label="' + esc(L('Хопы', localize('Hops'))) + '"><div class="mp-row hd" aria-hidden="true"><span class="n">#</span><span>' + esc(L('адрес', localize('address'))) +
+      '</span><span class="r">' + esc(L('мин', localize('min'))) + '</span><span class="l">' + esc(L('потери', localize('loss'))) + '</span><span class="g"></span><span class="s">' + esc(L('статус', localize('status'))) + '</span></div></div>';
     rib = { head: ribEl.querySelector('.mp-rh span'), box: ribEl.querySelector('.mp-rows'), list: [] };
   }
   // The packet's cursor on the hop it is at (lost: where a lost round ends).
@@ -1547,7 +1548,7 @@
   function ribPatch(d) {
     if (!rib) ribBuild();
     var m = d.m;
-    setText(rib.head, m.range ? L('мин. RTT и потери за выделенный период', 'min RTT and loss over the selected period') : L('мин. RTT и потери за ', 'min RTT and loss over ') + winOf(m));
+    setText(rib.head, m.range ? L('мин. RTT и потери за выделенный период', localize('min RTT and loss over the selected period')) : L('мин. RTT и потери за ', localize('min RTT and loss over ')) + winOf(m));
     while (rib.list.length < d.hops.length) {
       var nr = document.createElement('div');
       nr.setAttribute('role', 'option');
@@ -1621,9 +1622,9 @@
     if (!ll) return;
     menuLL = { lat: Math.round(ll[1] * 10) / 10, lon: Math.round(G.norm(ll[0]) * 10) / 10 };
     var manual = !!(input.home && input.home.source === 'manual');
-    menuEl.innerHTML = '<button type="button" role="menuitem" data-mp-act="home">' + esc(L('Дом здесь', 'Home here')) +
+    menuEl.innerHTML = '<button type="button" role="menuitem" data-mp-act="home">' + esc(L('Дом здесь', localize('Home here'))) +
       '<span class="aside">' + esc(latT(menuLL.lat, 1) + ' ' + lonT(menuLL.lon, 1)) + '</span></button>' +
-      (manual ? '<button type="button" role="menuitem" data-mp-act="unhome">' + esc(L('Сбросить дом', 'Reset home')) + '</button>' : '');
+      (manual ? '<button type="button" role="menuitem" data-mp-act="unhome">' + esc(L('Сбросить дом', localize('Reset home'))) + '</button>' : '');
     menuEl.hidden = false;
     var mw = menuEl.offsetWidth, mh = menuEl.offsetHeight;
     menuEl.style.left = Math.max(4, Math.min(x, W - mw - 4)) + 'px';
@@ -1753,7 +1754,7 @@
       return g.lat != null && g.lon != null && isFinite(g.lat) && isFinite(g.lon) && homeKm(hll, [g.lon, g.lat]) <= HOME_KM;
     }
     var out = hops.map(function (x) {
-      if (hide[x.ttl]) return Object.assign({}, x, { addr: L('скрыт', 'hidden'), name: null, masked: true, geo: own });
+      if (hide[x.ttl]) return Object.assign({}, x, { addr: L('скрыт', localize('hidden')), name: null, masked: true, geo: own });
       // A row with the destination's address past it (the route changed length) goes as the destination does.
       if (x !== dest && !(dest && x.addr === dest.addr) && !inHome(x.geo)) {
         // Known only by its country: no city on the picture, whatever name the database has for the place.
@@ -1770,7 +1771,7 @@
     var dc = !!(dh && out[hops.indexOf(dh)].cityHidden);
     if (tg && (dc || gone)) {
       tg = Object.assign({}, tg, { name: null });
-      if (gone && /^[0-9.]+$|:/.test(String(tg.host || ''))) tg.host = L('скрыт', 'hidden');
+      if (gone && /^[0-9.]+$|:/.test(String(tg.host || ''))) tg.host = L('скрыт', localize('hidden'));
     }
     var home = inp.home, cc = home && home.cc;
     if (!cc) hops.forEach(function (x) { if (!cc && hide[x.ttl] && x.geo && x.geo.cc) cc = x.geo.cc; });
@@ -1861,11 +1862,11 @@
     var m = d.m, hs = d.hops, n = hs.length, px = 12, inner = R.w - 2 * px, avail = R.h - RIB_TOP - RIB_PAD;
     g.fillStyle = C.well; rrect(g, R.x, R.y, R.w, R.h, 8); g.fill();
     g.textBaseline = 'middle'; g.textAlign = 'left';
-    var title = L('Лента хопов', 'Hops'), ty = R.y + 12 + 11;
+    var title = L('Лента хопов', localize('Hops')), ty = R.y + 12 + 11;
     font(g, 13, SYS, 600); g.fillStyle = C.title; g.fillText(title, R.x + px, ty);
     var tw = g.measureText(title).width;
     font(g, 12, SYS); g.fillStyle = C.muted; g.textAlign = 'right';
-    g.fillText(fitText(g, m.range ? L('мин. RTT и потери за выделенный период', 'min RTT and loss over the selected period') : L('мин. RTT и потери за ', 'min RTT and loss over ') + winOf(m), inner - tw - 12), R.x + R.w - px, ty);
+    g.fillText(fitText(g, m.range ? L('мин. RTT и потери за выделенный период', localize('min RTT and loss over the selected period')) : L('мин. RTT и потери за ', localize('min RTT and loss over ')) + winOf(m), inner - tw - 12), R.x + R.w - px, ty);
     g.textAlign = 'left';
     font(g, 12, MONO);
     var ch = g.measureText('0').width, need = 33.5 * ch, cols = n * 22 > avail && inner >= 2 * need + 24 + 2 * 60 ? 2 : 1;
@@ -1875,15 +1876,15 @@
       var x = R.x + px + col * (colW + 24), y = R.y + RIB_TOP - 11;
       // column names
       font(g, 12, MONO); g.fillStyle = C.muted; g.textAlign = 'right';
-      g.fillText('#', x + 2 * ch, y); g.fillText(L('мин', 'min'), x + 23.5 * ch, y); g.fillText(L('потери', 'loss'), x + 30.5 * ch, y);
-      g.textAlign = 'left'; g.fillText(L('адрес', 'address'), x + 3 * ch, y);
-      if (words) { font(g, 12, SYS); g.fillText(L('статус', 'status'), x + need + 4, y); }
+      g.fillText('#', x + 2 * ch, y); g.fillText(L('мин', localize('min')), x + 23.5 * ch, y); g.fillText(L('потери', localize('loss')), x + 30.5 * ch, y);
+      g.textAlign = 'left'; g.fillText(L('адрес', localize('address')), x + 3 * ch, y);
+      if (words) { font(g, 12, SYS); g.fillText(L('статус', localize('status')), x + need + 4, y); }
       var list = hs.slice(col * per, col * per + per), more = 0;
       if (list.length > fit) { more = list.length - (fit - 1); list = list.slice(0, fit - 1).concat([null]); }
       list.forEach(function (h, i) {
         var cy = R.y + RIB_TOP + i * rowH + rowH / 2;
         font(g, 12, MONO); g.textAlign = 'left';
-        if (!h) { g.fillStyle = C.muted; g.fillText(L('и еще ' + more + ' ' + hopsRu(more), 'and ' + more + ' more ' + (more === 1 ? 'hop' : 'hops')), x + 3 * ch, cy); return; }
+        if (!h) { g.fillStyle = C.muted; g.fillText(L('и еще ' + more + ' ' + hopsRu(more), localize('and ') + more + localize(' more ') + (more === 1 ? localize('hop') : localize('hops'))), x + 3 * ch, cy); return; }
         var s = h.s, k = h.origin || h.status === 'loss' ? 'loss' : h.status === 'partial' ? 'partial' : 'other';
         g.fillStyle = C.text; g.textAlign = 'right';
         g.fillText(String(h.ttl), x + 2 * ch, cy);
@@ -1939,7 +1940,7 @@
       font(g, 13, SYS);
       if (tg.name && tg.name !== tg.host) { g.fillStyle = C.text; g.fillText(tg.name, x, 25); x += g.measureText(tg.name).width + 12; }
       g.fillStyle = C.muted;
-      g.fillText(m.range ? L(probeName(m) + ', выделенный период', probeName(m) + ', selected period') : L(probeName(m) + ', окно ' + winOf(m), probeName(m) + ', ' + winOf(m) + ' window'), x, 25);
+      g.fillText(m.range ? L(probeName(m) + ', выделенный период', probeName(m) + localize(', selected period')) : L(probeName(m) + ', окно ' + winOf(m), probeName(m) + ', ' + winOf(m) + localize(' window')), x, 25);
       // the map: its well, then the land, route and markers, then the callouts, legend and scale
       g.save(); rrect(g, mapR.x, mapR.y, mapR.w, mapR.h, 8); g.clip();
       g.fillStyle = C.well; g.fillRect(mapR.x, mapR.y, mapR.w, mapR.h);
@@ -1950,8 +1951,8 @@
       // the sources
       var sim = d.geo && d.geo.state === 'simulated';
       font(g, 12, SYS); g.fillStyle = C.muted; g.textAlign = 'left'; g.textBaseline = 'middle';
-      g.fillText('Whilo Trace · ' + (sim ? L('места: имитация', 'places: simulated') : 'IP Geolocation by DB-IP (db-ip.com), CC BY 4.0') + ' · ' +
-        L('суша: Natural Earth', 'land: Natural Earth'), pad, PH - foot / 2);
+      g.fillText('Whilo Trace · ' + (sim ? L('места: имитация', localize('places: simulated')) : localize('IP Geolocation by DB-IP (db-ip.com), CC BY 4.0')) + ' · ' +
+        L('суша: Natural Earth', localize('land: Natural Earth')), pad, PH - foot / 2);
     } finally {
       XP = false;
       W = keep.W; H = keep.H; DPR = keep.DPR; C = keep.C; sc = keep.sc; fitPrev = keep.fitPrev; choicePrev = keep.choicePrev; hits = keep.hits;

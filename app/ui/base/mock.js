@@ -332,7 +332,7 @@
     tr.hops.forEach(function (h) { h.geo = null; });
     var dh = tr.hops.filter(function (h) { return h.dest && h.addr; })[0], target = dh ? dh.addr : rowIp;
     if (!target) return;
-    var en = settings.lang === 'en', mh = settings.home, home = null, from = null;
+    var en = window.WTTheme.lang !== 'ru', mh = settings.home, home = null, from = null;
     tr.hops.forEach(function (h) { if (h.addr) h.geo = locate(h.addr, en); });
     if (onGlobe(mh)) {
       home = { lat: r2(mh.lat, 100), lon: r2(mh.lon, 100), city: null, cc: null, country: null, source: 'manual', ttl: null };

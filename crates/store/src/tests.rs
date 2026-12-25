@@ -1103,6 +1103,13 @@ fn a_report_covers_several_targets_in_the_window_language() {
     };
     let doc = doc_with(None);
     let html = report::document_html(&doc);
+    let mut chinese = doc_with(None);
+    chinese.lang = "zh-CN";
+    let page = report::document_html(&chinese);
+    assert!(page.contains("<html lang=\"zh-CN\">"));
+    assert!(page.contains("网络路径报告"));
+    assert!(page.contains("“未响应 ICMP”或“部分响应”"));
+    assert!(page.contains("每隔 1.0 秒"));
     assert!(html.contains("<html lang=\"ru\">"));
     assert!(html.contains("Отчет о сетевом пути: 10.0.0.4, 10.0.0.2"));
     assert!(html.contains("<h2>10.0.0.4</h2>") && html.contains("<h2>10.0.0.2</h2>"));
