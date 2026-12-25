@@ -2100,7 +2100,7 @@ fn open_releases() -> Result<(), String> {
 fn page_url(page: &str) -> Option<&'static str> {
     Some(match page {
         "repo" => "https://github.com/varwei/whilo-trace",
-        "license" => "https://github.com/varwei/whilo-trace/blob/main/LICENSE",
+        "license" => "https://github.com/varwei/whilo-trace#许可证",
         "signing" => "https://github.com/varwei/whilo-trace#代码签名政策",
         _ => return None,
     })
@@ -2398,6 +2398,10 @@ mod tests {
             let url = page_url(page).unwrap();
             assert!(url.starts_with("https://github.com/varwei/whilo-trace"));
         }
+        assert_eq!(
+            page_url("license"),
+            Some("https://github.com/varwei/whilo-trace#许可证")
+        );
         assert_eq!(page_url("https://example.com"), None);
         assert_eq!(open_page("file:///C:/".into()), Err("invalid_page".into()));
     }
