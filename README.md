@@ -109,7 +109,18 @@ Whilo Trace 可以同时监测多个目标的丢包和延迟。点开目标就�
 
 如果在 Linux 或 macOS 上遇到原版也能复现的问题，欢迎[向上游提交问题](https://github.com/Whilo-Labs/whilo-trace/issues/new/choose)。
 
-目前仅支持 IPv4 和 ICMP 探测，计划增加 TCP 和 UDP 探测。
+逐跳路由监测使用 IPv4 ICMP。对自有回显服务，可单独测量一次 TCP 或 UDP 的端到端往返时间。
+
+### TCP 和 UDP 回显测量
+
+打开设置中的「TCP / UDP 回显测量」，填写按原样返回请求内容的 IPv4 回显服务地址和端口（RFC 862），点击 TCP 或 UDP。也可使用命令行。以下示例假设本机已在 7007 端口运行相应协议的回显服务。
+
+```bash
+whilo-trace-cli echo tcp 127.0.0.1:7007
+whilo-trace-cli echo udp 127.0.0.1:7007
+```
+
+每次测量发送一条包含时间戳的短消息，等待与请求一致的回显，时限为 2 秒。TCP 耗时包含建立连接。普通网站和 DNS 服务通常不会原样返回消息，回显失败无法据此判定网络丢包。此结果单独显示，不写入逐跳历史。模拟网络下禁用桌面回显测量。
 
 ## 工作原理
 
@@ -342,7 +353,7 @@ whilo-trace-cli report 1.1.1.1 --last 6h --tz-offset 240 --out reports
 
 Whilo Trace 无需账号，不收集遥测或分析数据，也不向作者发送数据。目标、历史记录和设置保留在本机。应用仅在以下场景使用网络。
 
-- **探测。** 向用户添加的目标发送 ICMP 回显请求，沿途路由器会对此作出响应。
+- **探测。** 向用户添加的目标发送 ICMP 回显请求，沿途路由器会对此作出响应。手动运行回显测量时，应用会向指定的回显服务发送一条 TCP 或 UDP 消息。
 - **名称解析。** 通过系统配置的 DNS 服务器查询目标域名，并对跳点地址进行反向查询。
 - **版本检查。** 用户同意后，每天向 GitHub API 请求一次最新版本信息，不自动下载文件。参见 [GitHub 隐私声明](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)。
 - **地图数据库更新。** 用户同意后，当地图打开且数据库早于当月时，应用每天最多向 `download.db-ip.com` 查询一次最新免费数据库的文件大小。下载前会再次征求同意。参见 [DB-IP 隐私政策](https://db-ip.com/privacy.php)。

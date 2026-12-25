@@ -234,6 +234,7 @@
     h += loadBlock();
     h += historyBlock();
     h += geoBlock();
+    h += echoBlock();
     h += aboutBlock();
     return h + '</div>';
   }
@@ -364,6 +365,39 @@
     if (rm && rm.hidden === dl) rm.hidden = !dl;
   }
   // ---------- About: the version (WT.version), the maker, the license and the pages of the project (open_page) ----------
+  function echoBlock() {
+    return '<div class="wth-set" data-echo><div class="wth-set-label">' + T('Эхо TCP / UDP', localize('TCP / UDP echo')) + '</div>' +
+      '<label class="wth-hint">' + T('Адрес вашего эхо-сервера (IPv4:порт)', localize('Your echo service (IPv4:port)')) +
+      '<input class="wth-echo-input" placeholder="127.0.0.1:7007" maxlength="21" spellcheck="false"></label>' +
+      '<div class="seg"><button type="button" data-echo-protocol="tcp">TCP</button>' +
+      '<button type="button" data-echo-protocol="udp">UDP</button></div>' +
+      '<output class="wth-hint" aria-live="polite"></output></div>';
+  }
+
+  async function runEcho(button) {
+    var block = button.closest('[data-echo]');
+    var input = $('input', block), output = $('output', block);
+    var protocol = button.dataset.echoProtocol;
+    var endpoint = input.value.trim();
+    var controls = $$('input, button', block);
+    controls.forEach(function (el) { el.disabled = true; });
+    output.textContent = L('Ожидание ответа…', localize('Waiting for echo…'));
+    try {
+      var ms = await call('measure_echo', { protocol: protocol, endpoint: endpoint });
+      output.textContent = protocol.toUpperCase() + ' · ' + endpoint + ' · ' + ms.toFixed(2) + ' ms';
+    } catch (error) {
+      var messages = {
+        invalid_endpoint: L('Укажите IPv4 и порт', localize('Enter an IPv4 address and port')),
+        timeout: L('Нет ответа за 2 секунды', localize('No echo within 2 seconds')),
+        mismatch: L('Ответ не совпадает с запросом', localize('Echo did not match the request')),
+        simulated: L('Недоступно в имитации сети', localize('Echo is unavailable in simulation'))
+      };
+      output.textContent = messages[error] || L('Не удалось получить эхо', localize('Echo exchange failed'));
+    } finally {
+      controls.forEach(function (el) { el.disabled = false; });
+    }
+  }
+
   function aboutName() { return 'Whilo Trace' + (WT.version ? ' ' + WT.version : ''); }
   function aboutBlock() {
     var page = function (p, ru, en) { return '<button type="button" class="wth-link" data-page="' + p + '">' + T(ru, en) + '</button>'; };
@@ -817,6 +851,7 @@
       markPressed('data-keep-set', String(keep));
       if (keep !== settings().keepDays) saveSettings({ keepDays: keep });
     } else if ((b = t.closest('[data-history-clear]'))) clearHistory(b);
+    else if ((b = t.closest('[data-echo-protocol]'))) runEcho(b);
     else if ((b = t.closest('[data-page]'))) call('open_page', { page: b.dataset.page }).then(null, function (err) { console.error('open_page failed', err); });
     else if ((b = t.closest('.wth-add-btn'))) add().then(null, noop); // the error is under the field
   }
@@ -834,6 +869,7 @@
     if (!t.classList) return;
     if (t.classList.contains('wth-input')) { clearError(); ST.active = -1; showRecent(true); return; }
     var p = t.closest && t.closest('.wth-side');
+    if (p && t.matches('.wth-echo-input')) $('output', t.closest('[data-echo]')).textContent = '';
     if (p && t.matches('[data-th]')) onThInput(p, t);
   }
   function onChange(e) {

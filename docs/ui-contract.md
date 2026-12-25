@@ -40,6 +40,7 @@ system's own message, in the system's language.
 | Command | Arguments | Returns |
 |---|---|---|
 | `snapshot` | `{ req: SnapshotReq }` | `Snapshot` |
+| `measure_echo` | `{ protocol, endpoint }` | Milliseconds for one matching RFC 862 echo, including TCP setup. Protocol is `tcp` or `udp`, endpoint is an IPv4 address and port. Errors are `invalid_endpoint`, `timeout` (2 seconds), `mismatch`, `echo_failed` or `simulated`. This does not add a target or write history. |
 | `add_target` | `{ req: { host, probe?, intervalS? } }` | `{ id }` (row id; an existing target returns its id). `intervalS`: one of 0.5, 1, 2.5, 5, 10, 30, 60, default 2.5 |
 | `remove_target` | `{ id }` | `null`; history stays on disk. A pinned hop id unpins it |
 | `set_paused` | `{ id, paused }` | `null` |

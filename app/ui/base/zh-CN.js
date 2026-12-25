@@ -3,6 +3,14 @@
 // Chinese shares the second string's decimal and date formatting.
 (function () {
   var messages = {
+    "TCP / UDP echo": "TCP / UDP 回显测量",
+    "Your echo service (IPv4:port)": "自有回显服务（IPv4:端口）",
+    "Waiting for echo…": "正在等待回显…",
+    "Enter an IPv4 address and port": "请输入 IPv4 地址和端口",
+    "No echo within 2 seconds": "2 秒内未收到回显",
+    "Echo did not match the request": "回显内容与请求不一致",
+    "Echo is unavailable in simulation": "模拟网络下无法进行回显测量",
+    "Echo exchange failed": "回显测量失败，请检查服务是否支持原样回显",
     "lost": "丢包",
     "day": "天",
     "week": "周",

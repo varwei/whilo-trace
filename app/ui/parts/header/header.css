@@ -161,6 +161,18 @@ svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor;
 }
 .wth-num input:focus { outline: none; }
 .wth-num:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.wth-echo-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: var(--s1);
+  padding: var(--s2);
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  background: var(--control);
+  color: var(--title);
+  font: inherit;
+}
 .wth-hint { margin: 0; font-size: 12px; line-height: 1.45; color: var(--text); }
 .wth-hint.wth-credit { color: var(--muted); } /* «База мест»: the credit line of the data sources */
 /* «О программе»: the name with the version, and the pages of the project as links */
