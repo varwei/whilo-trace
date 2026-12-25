@@ -257,7 +257,7 @@ def notice(month, base):
         "\n"
         "Both databases are made by DB-IP.com and licensed under the Creative Commons Attribution 4.0\n"
         "International License (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/\n"
-        "These files are under CC BY 4.0, not under the MIT or Apache-2.0 license of Whilo Trace.\n"
+        "These files are under CC BY 4.0, not under the software license of Whilo Trace.\n"
         "\n"
         "They are not modified apart from decompression: they are dbip-city-lite-%(m)s.mmdb.gz\n"
         "and dbip-asn-lite-%(m)s.mmdb.gz from %(base)s, unpacked and\n"
@@ -640,7 +640,7 @@ def self_test():
             "(CC BY 4.0): https://creativecommons.org/licenses/by/4.0/",
             "DB-IP IP to City Lite, %s" % before,
             "dbip-city-lite-%s.mmdb.gz" % before,
-            "not under the MIT or Apache-2.0 license",
+            "not under the software license",
             "not modified apart from decompression",
         ):
             _check(part in text, "notice: %s" % part)

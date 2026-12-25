@@ -4,7 +4,7 @@ description = "Places of the routers on a path and the speed-of-light check for 
 version.workspace = true
 edition.workspace = true
 authors.workspace = true
-license.workspace = true
+license-file.workspace = true
 repository.workspace = true
 
 [dependencies]

@@ -369,7 +369,7 @@
     var page = function (p, ru, en) { return '<button type="button" class="wth-link" data-page="' + p + '">' + T(ru, en) + '</button>'; };
     return '<div class="wth-set" data-about><div class="wth-set-label">' + T('О программе', localize('About')) + '</div>' +
       '<p class="wth-hint wth-about-name" data-about-name>' + esc(aboutName()) + '</p>' +
-      '<p class="wth-hint">' + T('Whilo Labs. Открытый код, лицензия MIT или Apache-2.0', localize('Whilo Labs. Open source, MIT or Apache-2.0 license')) + '</p>' +
+      '<p class="wth-hint">' + T('Версия varwei на основе Whilo Labs. Изменения под лицензией MITNC-1.1', localize('Based on Whilo Labs. Fork contributions under MITNC-1.1')) + '</p>' +
       '<div class="wth-links">' + page('repo', 'GitHub', 'GitHub') + page('license', 'Лицензия', localize('License')) +
       page('signing', 'Подпись кода', localize('Code signing policy')) + '</div></div>';
   }

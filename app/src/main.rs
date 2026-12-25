@@ -2099,9 +2099,9 @@ fn open_releases() -> Result<(), String> {
 /// so no other address can be opened from it.
 fn page_url(page: &str) -> Option<&'static str> {
     Some(match page {
-        "repo" => "https://github.com/Whilo-Labs/whilo-trace",
-        "license" => "https://github.com/Whilo-Labs/whilo-trace#license",
-        "signing" => "https://github.com/Whilo-Labs/whilo-trace#code-signing-policy",
+        "repo" => "https://github.com/varwei/whilo-trace",
+        "license" => "https://github.com/varwei/whilo-trace/blob/main/LICENSE",
+        "signing" => "https://github.com/varwei/whilo-trace#代码签名政策",
         _ => return None,
     })
 }
@@ -2396,7 +2396,7 @@ mod tests {
     fn about_opens_only_its_own_pages() {
         for page in ["repo", "license", "signing"] {
             let url = page_url(page).unwrap();
-            assert!(url.starts_with("https://github.com/Whilo-Labs/whilo-trace"));
+            assert!(url.starts_with("https://github.com/varwei/whilo-trace"));
         }
         assert_eq!(page_url("https://example.com"), None);
         assert_eq!(open_page("file:///C:/".into()), Err("invalid_page".into()));

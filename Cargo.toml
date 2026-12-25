@@ -6,8 +6,8 @@ members = ["crates/engine", "crates/store", "crates/geo", "crates/cli", "app"]
 version = "0.4.1"
 edition = "2021"
 authors = ["Firat Baghirli"]
-license = "MIT OR Apache-2.0"
-repository = "https://github.com/whilo-labs/whilo-trace"
+license-file = "LICENSE"
+repository = "https://github.com/varwei/whilo-trace"
 
 [workspace.dependencies]
 whilo-trace-engine = { path = "crates/engine" }

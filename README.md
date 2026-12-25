@@ -4,7 +4,7 @@
 [![发布构建](https://github.com/varwei/whilo-trace/actions/workflows/release.yml/badge.svg)](https://github.com/varwei/whilo-trace/actions/workflows/release.yml)
 [![版本](https://img.shields.io/github/v/release/varwei/whilo-trace?label=版本)](https://github.com/varwei/whilo-trace/releases/latest)
 [![下载次数](https://img.shields.io/github/downloads/varwei/whilo-trace/total)](https://github.com/varwei/whilo-trace/releases)
-[![许可证](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](#许可证)
+[![许可证](https://img.shields.io/badge/license-MITNC--1.1-red)](#许可证)
 ![支持平台](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-555)
 
 ## 简体中文版
@@ -351,12 +351,12 @@ Whilo Trace 无需账号，不收集遥测或分析数据，也不向作者发�
 
 ## 许可证
 
-你可以选择按照 [Apache 许可证 2.0 版](LICENSE-APACHE) 或 [MIT 许可证](LICENSE-MIT) 使用本项目。
+本分支自本次许可变更起采用 [MIT + No Capture 许可证 1.1](LICENSE)（`LicenseRef-MITNC-1.1`），适用于本仓库有权授权的新增和修改部分。NC 指 No Capture。该许可证允许符合条款的商业使用，并对特定主体设有限制，属于源码可用许可证。完整条件以[许可证原文](LICENSE)为准，另见 [MITNC 项目说明](https://github.com/the-shop/mitnc/tree/v1.1)。
 
-除非你明确另行声明，否则你为纳入本作品而有意提交的任何贡献（定义见 Apache-2.0 许可证）均按上述两种许可证双重授权，不附加其他条款或条件。
+上游 [Whilo Trace](https://github.com/Whilo-Labs/whilo-trace) 的版权归 Firat Baghirli 所有，其原有代码仍可按 [Apache 许可证 2.0 版](LICENSE-APACHE) 或 [MIT 许可证](LICENSE-MIT) 使用。此前发布的版本（包括 v0.4.1）保留发布时的许可。
 
 路由地图使用的第三方数据和代码受各自许可证约束，详见[第三方声明](THIRD-PARTY-NOTICES.txt)。地理位置数据库为 DB-IP City Lite 和 ASN Lite（[IP Geolocation by DB-IP](https://db-ip.com)），依据 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权，不在上述项目许可证范围内。陆地轮廓来自公共领域的 Natural Earth。d3-array、d3-geo、topojson-client 和 world-atlas 使用 ISC 许可证。
 
 <div align="center">
-<sub>本项目源自 <b>Whilo Labs</b>，这是 Firat Baghirli 开发的一系列开源小工具。</sub>
+<sub>本项目基于 Firat Baghirli 开发的 <b>Whilo Labs</b> 系列工具 Whilo Trace。</sub>
 </div>

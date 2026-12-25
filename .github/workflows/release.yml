@@ -64,7 +64,7 @@ jobs:
           New-Item -ItemType Directory -Force dist | Out-Null
           $p = "dist/whilo-trace-$v-windows-x64-portable"
           New-Item -ItemType Directory -Force $p | Out-Null
-          Copy-Item .target/release/whilo-trace.exe, .target/release/whilo-trace-cli.exe, README.md, LICENSE-MIT, LICENSE-APACHE, THIRD-PARTY-NOTICES.txt $p
+          Copy-Item .target/release/whilo-trace.exe, .target/release/whilo-trace-cli.exe, README.md, LICENSE, LICENSE-MIT, LICENSE-APACHE, THIRD-PARTY-NOTICES.txt $p
           # The places database, where the build put it next to the exe: the portable app finds it there.
           Copy-Item -Recurse .target/release/geo "$p/geo"
           # The mark of a portable copy: history, settings and the window's data go into "data" next to it.
@@ -109,7 +109,7 @@ jobs:
           mkdir -p dist
           cp .target/release/bundle/deb/*.deb "dist/whilo-trace_${v}_amd64.deb"
           cp .target/release/bundle/appimage/*.AppImage "dist/whilo-trace-${v}-linux-x86_64.AppImage"
-          tar -czf "dist/whilo-trace-cli-${v}-linux-x86_64.tar.gz" -C .target/release whilo-trace-cli -C "$GITHUB_WORKSPACE" README.md LICENSE-MIT LICENSE-APACHE
+          tar -czf "dist/whilo-trace-cli-${v}-linux-x86_64.tar.gz" -C .target/release whilo-trace-cli -C "$GITHUB_WORKSPACE" README.md LICENSE LICENSE-MIT LICENSE-APACHE THIRD-PARTY-NOTICES.txt
           ls -la dist
       - uses: actions/upload-artifact@v4
         with:
@@ -146,7 +146,7 @@ jobs:
           v=$(node -p "require('./app/tauri.conf.json').version")
           mkdir -p dist
           cp .target/universal-apple-darwin/release/bundle/dmg/*.dmg "dist/whilo-trace-${v}-macos-universal.dmg"
-          tar -czf "dist/whilo-trace-cli-${v}-macos-universal.tar.gz" -C .target whilo-trace-cli -C "$GITHUB_WORKSPACE" README.md LICENSE-MIT LICENSE-APACHE
+          tar -czf "dist/whilo-trace-cli-${v}-macos-universal.tar.gz" -C .target whilo-trace-cli -C "$GITHUB_WORKSPACE" README.md LICENSE LICENSE-MIT LICENSE-APACHE THIRD-PARTY-NOTICES.txt
           ls -la dist
       - uses: actions/upload-artifact@v4
         with:
@@ -188,7 +188,7 @@ jobs:
             echo
             echo "## Places database"
             echo
-            echo "The route map comes with DB-IP City Lite and ASN Lite of $GEO_MONTH, unpacked and otherwise unmodified. [IP Geolocation by DB-IP](https://db-ip.com), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): the database is not covered by the license of Whilo Trace. See [THIRD-PARTY-NOTICES.txt](https://github.com/Whilo-Labs/whilo-trace/blob/$GITHUB_REF_NAME/THIRD-PARTY-NOTICES.txt)."
+            echo "The route map comes with DB-IP City Lite and ASN Lite of $GEO_MONTH, unpacked and otherwise unmodified. [IP Geolocation by DB-IP](https://db-ip.com), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): the database is not covered by the license of Whilo Trace. See [THIRD-PARTY-NOTICES.txt](https://github.com/varwei/whilo-trace/blob/$GITHUB_REF_NAME/THIRD-PARTY-NOTICES.txt)."
           } > "$RUNNER_TEMP/release-notes.md"
           # A second run for the same tag replaces the files instead of failing.
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
