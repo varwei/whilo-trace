@@ -1405,6 +1405,31 @@ fn clear_history(core: State<'_, Arc<Core>>) -> Result<(), String> {
     core.clear_history()
 }
 
+#[tauri::command]
+async fn measure_echo(
+    core: State<'_, Arc<Core>>,
+    protocol: whilo_trace_engine::echo::Transport,
+    endpoint: String,
+) -> Result<f64, &'static str> {
+    if core.net.simulated {
+        return Err("simulated");
+    }
+    let peer: std::net::SocketAddrV4 = endpoint.parse().map_err(|_| "invalid_endpoint")?;
+    tauri::async_runtime::spawn_blocking(move || {
+        use std::io::ErrorKind;
+        whilo_trace_engine::echo::measure(protocol, peer, Duration::from_secs(2))
+            .map(|elapsed| elapsed.as_secs_f64() * 1000.0)
+            .map_err(|error| match error.kind() {
+                ErrorKind::InvalidInput => "invalid_endpoint",
+                ErrorKind::TimedOut | ErrorKind::WouldBlock => "timeout",
+                ErrorKind::InvalidData => "mismatch",
+                _ => "echo_failed",
+            })
+    })
+    .await
+    .map_err(|_| "echo_failed")?
+}
+
 #[tauri::command(async)]
 fn add_target(core: State<'_, Arc<Core>>, req: AddTargetReq) -> Result<IdRes, String> {
     core.add(&req)
@@ -2359,6 +2384,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             snapshot,
+            measure_echo,
             add_target,
             remove_target,
             set_paused,

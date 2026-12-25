@@ -52,6 +52,13 @@ enum Cmd {
         #[command(flatten)]
         probe: ProbeArgs,
     },
+    /// Measure one round trip to an IPv4 echo service (RFC 862).
+    Echo {
+        #[arg(value_enum)]
+        protocol: EchoProtocol,
+        /// Address of your echo service, e.g. 127.0.0.1:7007.
+        peer: std::net::SocketAddrV4,
+    },
     /// Write an HTML, CSV and JSON report for a host from the saved history.
     Report {
         host: String,
@@ -66,6 +73,12 @@ enum Cmd {
         #[arg(long)]
         db: Option<PathBuf>,
     },
+}
+
+#[derive(Clone, Copy, clap::ValueEnum)]
+enum EchoProtocol {
+    Tcp,
+    Udp,
 }
 
 #[derive(Args, Clone)]
@@ -121,6 +134,16 @@ fn main() {
             db,
         } => watch(hosts, probe, &window, rounds, no_save, db),
         Cmd::Trace { host, probe } => trace(&host, probe),
+        Cmd::Echo { protocol, peer } => {
+            use whilo_trace_engine::echo::{measure, Transport};
+            let transport = match protocol {
+                EchoProtocol::Tcp => Transport::Tcp,
+                EchoProtocol::Udp => Transport::Udp,
+            };
+            measure(transport, peer, Duration::from_secs(2))
+                .map(|elapsed| println!("{peer} echo: {:.2} ms", elapsed.as_secs_f64() * 1000.0))
+                .map_err(Into::into)
+        }
         Cmd::Report {
             host,
             last,

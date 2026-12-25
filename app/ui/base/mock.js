@@ -522,6 +522,7 @@
       return null;
     },
     // Back to the database that comes with the program.
+    measure_echo: function () { return fail('simulated'); },
     geo_remove: function () {
       if (GEO.download && GEO.download.state === 'running') return fail('geo_busy');
       if (GEO.source === 'downloaded') { GEO.month = GEO0.month; GEO.source = GEO0.month ? 'bundled' : null; GEO.broken = GEO0.broken; }

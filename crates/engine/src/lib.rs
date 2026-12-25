@@ -8,6 +8,7 @@
 pub mod budget;
 pub mod changes;
 pub mod dns;
+pub mod echo;
 pub mod monitor;
 pub mod probe;
 pub mod sim;
