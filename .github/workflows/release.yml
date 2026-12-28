@@ -118,7 +118,7 @@ jobs:
 
   macos:
     needs: geo
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -186,9 +186,9 @@ jobs:
           {
             cat .github/release-notes.md
             echo
-            echo "## Places database"
+            echo "## 地理位置数据库"
             echo
-            echo "The route map comes with DB-IP City Lite and ASN Lite of $GEO_MONTH, unpacked and otherwise unmodified. [IP Geolocation by DB-IP](https://db-ip.com), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): the database is not covered by the license of Whilo Trace. See [THIRD-PARTY-NOTICES.txt](https://github.com/varwei/whilo-trace/blob/$GITHUB_REF_NAME/THIRD-PARTY-NOTICES.txt)."
+            echo "桌面版内置 ${GEO_MONTH} 的 DB-IP City Lite 和 ASN Lite，仅做解压处理。[IP Geolocation by DB-IP](https://db-ip.com)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 单独授权。详见[第三方声明](https://github.com/varwei/whilo-trace/blob/$GITHUB_REF_NAME/THIRD-PARTY-NOTICES.txt)。"
           } > "$RUNNER_TEMP/release-notes.md"
           # A second run for the same tag replaces the files instead of failing.
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then

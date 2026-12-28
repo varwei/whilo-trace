@@ -3,9 +3,9 @@
 //! downloaded: the interface offers the release page.
 
 /// The latest published release (drafts and prereleases are not "latest").
-pub const LATEST_API: &str = "https://api.github.com/repos/Whilo-Labs/whilo-trace/releases/";
+pub const LATEST_API: &str = "https://api.github.com/repos/varwei/whilo-trace/releases/";
 /// What the interface opens.
-pub const RELEASES_PAGE: &str = "https://github.com/Whilo-Labs/whilo-trace/releases/latest";
+pub const RELEASES_PAGE: &str = "https://github.com/varwei/whilo-trace/releases/latest";
 
 /// "1.2.3" or "v1.2.3" as numbers; anything after a `-` is ignored.
 fn parts(v: &str) -> Option<Vec<u64>> {
