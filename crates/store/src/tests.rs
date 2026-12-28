@@ -46,6 +46,7 @@ fn rounds(pattern: &[&str], step: i64) -> Vec<RoundRecord> {
                 .collect();
             let reached = hops.last().unwrap().kind == ReplyKind::Echo;
             RoundRecord {
+                endpoint_timeout_ttl: None,
                 ts_ms: k as i64 * step,
                 probe: ProbeKind::Icmp,
                 dst: ip(path_len),
@@ -113,6 +114,54 @@ CREATE TABLE IF NOT EXISTS hops (
     PRIMARY KEY (round_id, ttl)
 ) WITHOUT ROWID;
 ";
+
+#[test]
+fn endpoint_timeout_survives_trimming_and_storage() {
+    let mut store = memory();
+    let id = store.add_target("example").unwrap();
+    let mut samples = rounds(&[".."], 1000);
+    samples[1].endpoint_timeout_ttl = Some(10);
+    for sample in &samples {
+        store.insert_round(id, sample).unwrap();
+    }
+    let loaded = store.load_rounds(id, 0, 2000).unwrap();
+    assert_eq!(loaded[0].endpoint_timeout_ttl, None);
+    assert_eq!(loaded[1].endpoint_timeout_ttl, Some(10));
+}
+
+#[test]
+fn quality_streams_are_isolated_and_share_retention() {
+    let mut store = memory();
+    let a = store.add_target("a").unwrap();
+    let b = store.add_target("b").unwrap();
+    for id in [a, b] {
+        for stream in ["tcp", "udp"] {
+            store
+                .save_quality(id, stream, &[(10, stream.into()), (20, "later".into())])
+                .unwrap();
+        }
+    }
+    store
+        .save_quality(a, "tcp", &[(10, "updated".into())])
+        .unwrap();
+    assert_eq!(
+        store.quality_window(a, "tcp", 10, 20).unwrap(),
+        [(10, "updated".into())]
+    );
+    assert_eq!(
+        store.quality_window(a, "udp", 10, 20).unwrap(),
+        [(10, "udp".into())]
+    );
+    assert_eq!(
+        store.quality_window(b, "tcp", 10, 20).unwrap(),
+        [(10, "tcp".into())]
+    );
+    assert_eq!(store.prune_before(20, 2).unwrap(), 2);
+    assert_eq!(store.prune_before(20, 10).unwrap(), 2);
+    assert_eq!(store.quality_window(a, "tcp", 0, 21).unwrap().len(), 1);
+    store.clear_history().unwrap();
+    assert!(store.quality_streams(a).unwrap().is_empty());
+}
 
 #[test]
 fn migrates_an_old_database_without_losing_history() {
@@ -841,6 +890,7 @@ fn a_router_that_says_unreachable_is_not_the_destination() {
     };
     let r: Vec<RoundRecord> = (0..10)
         .map(|k| RoundRecord {
+            endpoint_timeout_ttl: None,
             ts_ms: k * 1000,
             probe: ProbeKind::Icmp,
             dst: ip(9),
@@ -1232,6 +1282,7 @@ fn a_report_with_the_route_map_shows_it_inline_and_credits_dbip() {
 /// A round in which no probe could be sent (no network on this computer).
 fn offline_round(ts_ms: i64) -> RoundRecord {
     RoundRecord {
+        endpoint_timeout_ttl: None,
         ts_ms,
         probe: ProbeKind::Icmp,
         dst: ip(4),

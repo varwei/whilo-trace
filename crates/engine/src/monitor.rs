@@ -122,8 +122,11 @@ pub struct RoundRecord {
     #[serde(default)]
     pub probe: ProbeKind,
     pub dst: IpAddr,
-    /// TTL of the destination: where it answered, or where it is expected when it did not.
+    /// Last retained TTL, which can be a silent transit hop during discovery.
     pub path_len: u8,
+    /// Known destination TTL actually probed with a timeout, before trimming silent hops.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub endpoint_timeout_ttl: Option<u8>,
     /// The destination answered in this round.
     pub reached: bool,
     /// One sample per TTL, `hops[i].ttl == i + 1`.
@@ -502,7 +505,8 @@ impl<F: FnMut(MonitorEvent)> Planner<F> {
         }
         match done.result {
             Ok(samples) => {
-                let record = assemble(done.dst, done.ts_ms, samples);
+                let known = self.path_len.filter(|_| self.dst == Some(done.dst));
+                let record = assemble_with_endpoint(done.dst, done.ts_ms, samples, known);
                 // Rounds to an address the host no longer resolves to tell nothing about the path.
                 let short = stopped_short(&record, self.cfg.max_ttl.clamp(1, MAX_TTL));
                 if self.dst == Some(done.dst) {
@@ -712,12 +716,22 @@ fn stopped_short(record: &RoundRecord, max_ttl: u8) -> bool {
             .is_some_and(|h| h.kind == ReplyKind::TimeExceeded)
 }
 
+#[cfg(test)]
+pub(crate) fn assemble(dst: Ipv4Addr, ts_ms: i64, samples: Vec<HopSample>) -> RoundRecord {
+    assemble_with_endpoint(dst, ts_ms, samples, None)
+}
+
 /// Cuts a round at the destination. Probes with a larger TTL reach the destination too
 /// and add nothing. A round that did not reach it ends one silent slot after the last hop
 /// that answered, or at a router that says the destination is unreachable; the statistics
 /// count its probes to the hops from that end to the destination as lost
 /// (`stats::lost_past_end`).
-pub(crate) fn assemble(dst: Ipv4Addr, ts_ms: i64, mut samples: Vec<HopSample>) -> RoundRecord {
+fn assemble_with_endpoint(
+    dst: Ipv4Addr,
+    ts_ms: i64,
+    mut samples: Vec<HopSample>,
+    known: Option<u8>,
+) -> RoundRecord {
     samples.sort_by_key(|s| s.ttl);
     let end = samples
         .iter()
@@ -735,12 +749,20 @@ pub(crate) fn assemble(dst: Ipv4Addr, ts_ms: i64, mut samples: Vec<HopSample>) -
             ((last_answered + 1).min(probed), false)
         }
     };
+    let endpoint_timeout_ttl = known.filter(|&ttl| {
+        end.is_none()
+            && path_len <= ttl
+            && samples
+                .iter()
+                .any(|h| h.ttl == ttl && h.kind == ReplyKind::Timeout)
+    });
     samples.truncate(path_len as usize);
     RoundRecord {
         ts_ms,
         probe: ProbeKind::Icmp,
         dst: IpAddr::V4(dst),
         path_len,
+        endpoint_timeout_ttl,
         reached,
         hops: samples,
     }
@@ -1268,6 +1290,21 @@ mod tests {
             );
             sleep(ms(20));
         }
+    }
+
+    #[test]
+    fn timeout_requires_a_probe_at_the_known_destination() {
+        let probe = |depth, known| {
+            let samples = (1..=depth)
+                .map(|ttl| HopSample::lost(ttl, ReplyKind::Timeout))
+                .collect();
+            assemble_with_endpoint(Ipv4Addr::LOCALHOST, 0, samples, known)
+        };
+        assert_eq!(probe(6, Some(10)).endpoint_timeout_ttl, None);
+        assert_eq!(probe(10, None).endpoint_timeout_ttl, None);
+        let full = probe(10, Some(10));
+        assert_eq!(full.path_len, 1);
+        assert_eq!(full.endpoint_timeout_ttl, Some(10));
     }
 
     #[test]

@@ -1,0 +1,53 @@
+#quality {
+  width: min(960px, 94vw);
+  max-height: 92vh;
+  margin: auto;
+  padding: 22px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--layer);
+  color: var(--text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+#quality::backdrop { background: rgb(0 0 0 / 40%); }
+#quality header, #quality section, #quality nav {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+#quality header { justify-content: space-between; font-size: 18px; }
+#quality button, #quality select, #quality input, [data-quality] {
+  font: inherit;
+  color: var(--title);
+  background: var(--control);
+  border: 0;
+  border-radius: 6px;
+  padding: 7px 11px;
+  cursor: pointer;
+}
+#quality select { max-width: 260px; }
+#quality button:hover, [data-quality]:hover { background: var(--control-hover); }
+#quality nav [aria-pressed=true], #q-toggle { background: var(--accent); color: var(--on-accent); }
+#quality details { border-top: 1px solid var(--grid); margin-top: 16px; }
+#quality summary { padding: 12px 0; cursor: pointer; color: var(--title); }
+#quality output, #quality section span { color: var(--muted); }
+#quality .q-scroll { position: relative; max-height: 29vh; overflow: auto; margin-top: 10px; }
+#quality table { width: 100%; text-align: left; border-collapse: collapse; }
+#quality th, #quality td { padding: 7px 10px; border-bottom: 1px solid var(--grid); }
+#quality th { position: sticky; top: 0; background: var(--well); }
+#quality .q-picked, #quality .q-graph [aria-pressed=true] { background: var(--selected); }
+#quality .q-graph { display: grid; grid-template-columns: repeat(15, 1fr); gap: 2px; }
+#quality .q-graph button { padding: 6px 0; background: var(--well); }
+#quality .q-graph button:hover { background: var(--control-hover); }
+#quality .q-graph span { display: block; height: 20px; color: var(--partial); }
+#quality .q-graph div { position: relative; height: 100px; margin-bottom: 6px; }
+#quality .q-graph i, #quality .q-graph b {
+  position: absolute;
+  left: 15%;
+  width: 70%;
+  background: var(--range);
+}
+#quality .q-graph b { height: 3px; background: var(--line); }

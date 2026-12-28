@@ -106,6 +106,7 @@ mod tests {
                 let lost = lose_every > 0 && k % lose_every == 0;
                 let len = if lost { 3 } else { 4 };
                 RoundRecord {
+                    endpoint_timeout_ttl: None,
                     ts_ms: k * 1000,
                     probe: ProbeKind::Icmp,
                     dst: ip(9, 9),

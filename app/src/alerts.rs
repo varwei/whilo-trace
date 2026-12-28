@@ -326,6 +326,7 @@ mod tests {
             })
             .collect();
         RoundRecord {
+            endpoint_timeout_ttl: None,
             ts_ms: t * 1000,
             probe: ProbeKind::Icmp,
             dst: ip(LEN),
@@ -337,6 +338,7 @@ mod tests {
 
     fn offline(t: i64) -> RoundRecord {
         RoundRecord {
+            endpoint_timeout_ttl: None,
             ts_ms: t * 1000,
             probe: ProbeKind::Icmp,
             dst: ip(LEN),

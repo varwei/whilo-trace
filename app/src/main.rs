@@ -9,6 +9,7 @@ mod contract;
 mod errlog;
 mod geo;
 mod newver;
+mod quality;
 mod tray;
 
 use contract::{
@@ -2385,6 +2386,10 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             snapshot,
             measure_echo,
+            quality::quality_targets,
+            quality::quality_read,
+            quality::quality_collect,
+            quality::quality_import,
             add_target,
             remove_target,
             set_paused,
@@ -2620,6 +2625,7 @@ mod tests {
             })
             .collect();
         RoundRecord {
+            endpoint_timeout_ttl: None,
             ts_ms,
             probe: ProbeKind::Icmp,
             dst: IpAddr::V4(dst),
@@ -3502,6 +3508,7 @@ mod tests {
             })
             .collect();
         RoundRecord {
+            endpoint_timeout_ttl: None,
             ts_ms,
             probe: ProbeKind::Icmp,
             dst: "5.0.40.5".parse().unwrap(),
