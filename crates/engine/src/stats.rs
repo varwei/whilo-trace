@@ -639,6 +639,7 @@ mod tests {
                     .collect();
                 let reached = hops.last().unwrap().kind == ReplyKind::Echo;
                 RoundRecord {
+                    endpoint_timeout_ttl: None,
                     ts_ms: k as i64 * 1000,
                     probe: ProbeKind::Icmp,
                     dst: ip(path_len),
@@ -654,6 +655,7 @@ mod tests {
     /// network.
     fn offline(ts_ms: i64) -> RoundRecord {
         RoundRecord {
+            endpoint_timeout_ttl: None,
             ts_ms,
             probe: ProbeKind::Icmp,
             dst: ip(4),

@@ -2625,6 +2625,7 @@ mod tests {
             })
             .collect();
         RoundRecord {
+            endpoint_timeout_ttl: None,
             ts_ms,
             probe: ProbeKind::Icmp,
             dst: IpAddr::V4(dst),
@@ -3507,6 +3508,7 @@ mod tests {
             })
             .collect();
         RoundRecord {
+            endpoint_timeout_ttl: None,
             ts_ms,
             probe: ProbeKind::Icmp,
             dst: "5.0.40.5".parse().unwrap(),

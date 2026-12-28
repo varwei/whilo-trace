@@ -15,7 +15,7 @@ pub use rusqlite::Error;
 pub type Result<T> = rusqlite::Result<T>;
 
 /// Written to `PRAGMA user_version` once the database has every table below.
-pub const SCHEMA_VERSION: i64 = 3;
+pub const SCHEMA_VERSION: i64 = 4;
 
 const MIGRATE_V3: &str = "
 CREATE TABLE quality (
@@ -492,15 +492,16 @@ impl Store {
     pub fn insert_round(&mut self, target_id: i64, round: &RoundRecord) -> Result<()> {
         let tx = self.conn.transaction()?;
         tx.execute(
-            "INSERT INTO rounds (target_id, ts_ms, dst, path_len, reached, probe)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            "INSERT INTO rounds (target_id, ts_ms, dst, path_len, reached, probe, endpoint_timeout_ttl)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
             params![
                 target_id,
                 round.ts_ms,
                 round.dst.to_string(),
                 round.path_len,
                 round.reached,
-                round.probe.as_str()
+                round.probe.as_str(),
+                round.endpoint_timeout_ttl
             ],
         )?;
         let round_id = tx.last_insert_rowid();
@@ -529,7 +530,7 @@ impl Store {
         to_ms: i64,
     ) -> Result<Vec<RoundRecord>> {
         let mut st = self.conn.prepare_cached(
-            "SELECT r.id, r.ts_ms, r.dst, r.path_len, r.reached, r.probe, h.ttl, h.kind, h.addr, h.rtt_us
+            "SELECT r.id, r.ts_ms, r.dst, r.path_len, r.reached, r.probe, h.ttl, h.kind, h.addr, h.rtt_us, r.endpoint_timeout_ttl
              FROM rounds r LEFT JOIN hops h ON h.round_id = r.id
              WHERE r.target_id = ?1 AND r.ts_ms >= ?2 AND r.ts_ms < ?3
              ORDER BY r.ts_ms, r.id, h.ttl",
@@ -548,6 +549,7 @@ impl Store {
                     probe: ProbeKind::parse(&probe).unwrap_or_default(),
                     dst: dst.parse().unwrap_or(IpAddr::V4(Ipv4Addr::UNSPECIFIED)),
                     path_len: row.get(3)?,
+                    endpoint_timeout_ttl: row.get(10)?,
                     reached: row.get(4)?,
                     hops: Vec::new(),
                 });
@@ -729,6 +731,9 @@ fn migrate(conn: &Connection) -> Result<()> {
         }
         if version < 3 {
             conn.execute_batch(MIGRATE_V3)?;
+        }
+        if version < 4 {
+            conn.execute_batch("ALTER TABLE rounds ADD COLUMN endpoint_timeout_ttl INTEGER")?;
         }
         conn.execute_batch(&format!("PRAGMA user_version = {SCHEMA_VERSION}"))
     })();

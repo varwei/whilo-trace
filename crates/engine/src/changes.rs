@@ -161,6 +161,7 @@ mod tests {
     /// A round at `k` s to `dst`, reaching it at TTL `len`; `at(ttl)` is who answers there.
     fn round(k: i64, dst: IpAddr, len: u8, at: impl Fn(u8) -> IpAddr) -> RoundRecord {
         RoundRecord {
+            endpoint_timeout_ttl: None,
             ts_ms: k * 1000,
             probe: ProbeKind::Icmp,
             dst,

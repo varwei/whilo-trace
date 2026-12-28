@@ -7,25 +7,29 @@ use tauri::State;
 use whilo_trace_engine::{echo, monitor::resolve_v4, ReplyKind};
 
 #[tauri::command(async)]
-pub fn quality_targets(core: State<'_, Arc<Core>>) -> Result<Vec<(i64, String)>, String> {
-    Ok(lock(&core.reader)
-        .targets()
-        .map_err(db)?
-        .into_iter()
-        .map(|row| (row.id, row.host))
-        .collect())
+pub fn quality_targets(core: State<'_, Arc<Core>>) -> Result<Value, String> {
+    let rows = lock(&core.reader).targets().map_err(db)?;
+    let targets: Vec<_> = {
+        let active = lock(&core.targets);
+        rows.into_iter()
+            .map(|row| json!({"id":row.id, "host":row.host, "active":active.contains_key(&row.id)}))
+            .collect()
+    };
+    let simulated = core.net.simulated;
+    let https = !simulated && system_curl().is_ok_and(supports_https);
+    Ok(json!({"targets":targets, "simulated":simulated, "https":https}))
 }
 
 fn icmp(round: &RoundRecord) -> Value {
     let end = round.hop(round.path_len);
-    let status = if not_sent(round) {
+    let status = if round.endpoint_timeout_ttl.is_some() {
+        "timeout"
+    } else if not_sent(round) {
         "gap"
     } else if round.reached {
         "ok"
     } else if round.hops.iter().any(|h| h.kind == ReplyKind::Unreachable) {
         "unreachable"
-    } else if matches!(end.map(|h| h.kind), Some(ReplyKind::Timeout)) {
-        "timeout"
     } else {
         "unknown"
     };
@@ -168,6 +172,29 @@ fn timings(line: &str) -> Result<Value, String> {
     )
 }
 
+fn system_curl() -> Result<Command, String> {
+    #[cfg(windows)]
+    let cmd = {
+        use std::os::windows::process::CommandExt;
+        let path = std::path::PathBuf::from(std::env::var_os("SystemRoot").ok_or("curl_missing")?);
+        let mut cmd = Command::new(path.join("System32").join("curl.exe"));
+        cmd.creation_flags(0x08000000);
+        cmd
+    };
+    #[cfg(not(windows))]
+    let cmd = Command::new("/usr/bin/curl");
+    Ok(cmd)
+}
+
+fn supports_https(mut cmd: Command) -> bool {
+    cmd.args(["-q", "--version"]).output().is_ok_and(|out| {
+        out.status.success()
+            && String::from_utf8_lossy(&out.stdout)
+                .split_whitespace()
+                .any(|token| token == "https")
+    })
+}
+
 fn https(host: &str) -> Result<Value, String> {
     if host.is_empty()
         || !host
@@ -176,21 +203,11 @@ fn https(host: &str) -> Result<Value, String> {
     {
         return Err("invalid_host".into());
     }
-    #[cfg(windows)]
-    let mut cmd = {
-        use std::os::windows::process::CommandExt;
-        let path = std::path::PathBuf::from(std::env::var_os("SystemRoot").ok_or("curl")?);
-        let mut cmd = Command::new(path.join("System32").join("curl.exe"));
-        cmd.creation_flags(0x08000000);
-        cmd
-    };
-    #[cfg(not(windows))]
-    let mut cmd = Command::new("/usr/bin/curl");
     let format = concat!(
         "%{http_code} %{time_namelookup} %{time_connect} ",
         "%{time_appconnect} %{time_starttransfer}"
     );
-    let output = cmd
+    let output = system_curl()?
         .args([
             "-q",
             "--silent",
@@ -204,7 +221,7 @@ fn https(host: &str) -> Result<Value, String> {
         .args(["--write-out", format])
         .arg(format!("https://{host}/"))
         .output()
-        .map_err(|_| "curl")?;
+        .map_err(|_| "curl_missing")?;
     match output.status.code() {
         Some(0) => timings(&String::from_utf8_lossy(&output.stdout)),
         Some(28) => Ok(json!({"status":"timeout"})),
@@ -275,10 +292,18 @@ fn measure(host: &str, protocol: String, port: u16) -> Result<(String, Value), S
 mod tests {
     use super::*;
     #[test]
+    fn missing_curl_disables_https() {
+        assert!(!supports_https(Command::new(
+            std::env::temp_dir().join("missing-curl/cli")
+        )));
+    }
+
+    #[test]
     fn silent_router_does_not_override_destination() {
         use whilo_trace_engine::HopSample;
         let dst = "192.0.2.1".parse().unwrap();
         let mut round = RoundRecord {
+            endpoint_timeout_ttl: None,
             ts_ms: 1,
             probe: Default::default(),
             dst,
@@ -300,7 +325,10 @@ mod tests {
         assert!(row["path"][0].is_null());
         round.reached = false;
         round.hops[1] = HopSample::lost(2, ReplyKind::Timeout);
+        assert_eq!(icmp(&round)["status"], "unknown");
+        round.endpoint_timeout_ttl = Some(2);
         assert_eq!(icmp(&round)["status"], "timeout");
+        round.endpoint_timeout_ttl = None;
         round
             .hops
             .fill_with(|| HopSample::lost(1, ReplyKind::Error));

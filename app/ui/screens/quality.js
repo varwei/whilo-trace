@@ -85,9 +85,10 @@
       <section>
         <select id="q-protocol"><option value="https">HTTPS HEAD /</option><option value="tcp">TCP echo</option><option value="udp">UDP echo</option></select>
         <input id="q-port" type="number" min="1" max="65535" value="7007" hidden aria-label="${t('端口','Port','Порт')}">
-        <button id="q-toggle">${start}</button>
+        <button id="q-toggle" disabled>${start}</button>
         <span>${t('每轮结束后等 10 秒，离开首页停止','10 s between checks, stops on leaving home','Пауза 10 с, до ухода с главной')}</span>
       </section>
+      <p id="q-unavailable" role="status" hidden></p>
       <section>
         <select id="q-source">${['udp-session','tcp-path','udp-path'].map(key => '<option value="' + key + '">' + labels[key] + '</option>').join('')}</select>
         <input id="q-file" type="file" accept=".json,application/json">
@@ -99,6 +100,23 @@
   const target = field('target'), stream = field('stream'), time = field('time');
   const view = field('view'), output = find('output');
   let tab = 0, request = 0, recording = null, following = true;
+  let availability = null;
+  const needCurl = t('请安装支持 HTTPS 的系统 curl，然后重新打开质量回看。', 'Install system curl with HTTPS support and reopen Quality history.', 'Установите системный curl с поддержкой HTTPS и снова откройте историю.');
+  const inactive = t('目标已移除。请先在首页重新添加该目标。', 'Add this removed target back on the home screen to record.', 'Для записи верните удалённую цель на главную страницу.');
+
+  function updateControls() {
+    const current = availability?.targets.find(row => String(row.id) === target.value);
+    const https = field('protocol').value === 'https';
+    field('port').hidden = https;
+    let reason = '';
+    if (availability?.simulated) reason = t('模拟网络下无法记录服务。', 'Service recording is unavailable in simulation.', 'Запись сервисов недоступна в симуляции.');
+    else if (current && !current.active) reason = inactive;
+    else if (current && https && !availability.https) reason = needCurl;
+    field('unavailable').textContent = reason;
+    field('unavailable').hidden = !reason;
+    field('toggle').disabled = !recording && (!current || !!reason);
+    field('import').disabled = !current || availability.simulated;
+  }
   let end = now(), selected = 14, data = [];
   let icmp = [], web = [];
   function options(select, items, value) {
@@ -247,11 +265,11 @@
   }
   time.onchange = () => pick(Date.parse(time.value));
   field('now').onclick = () => pick(now(), true);
-  target.onchange = () => refresh('icmp');
+  target.onchange = () => { updateControls(); refresh('icmp'); };
   stream.onchange = () => refresh();
   field('close').onclick = () => dialog.close();
   dialog.querySelectorAll('[data-tab]').forEach((el, i) => el.onclick = () => { tab = i; render(); });
-  field('protocol').onchange = () => field('port').hidden = field('protocol').value === 'https';
+  field('protocol').onchange = updateControls;
   field('import').onclick = async () => {
     const file = field('file').files[0];
     const source = field('source').value;
@@ -273,6 +291,7 @@
     recording = job;
     field('toggle').textContent = job ? stop : start;
     for (const el of [field('protocol'),field('port'),target]) el.disabled = !!job;
+    updateControls();
     document.querySelector('[data-quality]').textContent = title + (job ? ' ●' : '');
   }
   async function collect(job) {
@@ -289,7 +308,15 @@
       }
       if (job === recording) job.timer = setTimeout(() => collect(job), 10000);
     } catch (e) {
-      if (job === recording) { setRecording(null); fail(e); }
+      if (job !== recording) return;
+      if (e === 'curl_missing' && availability) availability.https = false;
+      if (e === 'inactive' && availability) {
+        const row = availability.targets.find(item => item.id === job.args.target);
+        if (row) row.active = false;
+      }
+      setRecording(null);
+      output.textContent = '';
+      if (field('unavailable').hidden) fail(e);
     }
   }
   field('toggle').onclick = () => {
@@ -306,10 +333,13 @@
   window.Quality = {button: () => '<button type="button" data-quality>' + title + '</button>'};
   document.addEventListener('click', async event => {
     if (!event.target.closest('[data-quality]')) return;
+    availability = null;
+    updateControls();
     dialog.showModal();
     try {
-      const targets = await call('quality_targets');
-      options(target, targets, target.value);
+      availability = await call('quality_targets');
+      options(target, availability.targets.map(row => [row.id, row.host]), target.value);
+      updateControls();
       pick(now(), true);
     } catch (e) { fail(e); }
   });
