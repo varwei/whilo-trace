@@ -81,7 +81,7 @@
     "Name or IP, e.g. 1.1.1.1": "域名或 IP，例如 1.1.1.1",
     "Target name or IP": "目标域名或 IP",
     "Recent": "最近使用",
-    " probes are coming later": "探测即将支持",
+    "Route tracing supports ICMP only. To test your echo server, open Settings → TCP / UDP echo.": "逐跳路由探测仅支持 ICMP。测试自有回显服务，请打开「设置 → TCP / UDP 回显测量」。",
     "Probe types": "探测类型",
     "Probes": "探测",
     "TCP port": "TCP 端口",
