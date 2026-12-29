@@ -145,7 +145,6 @@
 
   // Probe types. The engine sends only those listed in WT.probesAvailable; the rest stay visible but off.
   var PROBES = [['icmp', 'ICMP'], ['tcp', 'TCP'], ['udp', 'UDP']];
-  function offTip(p) { return ['Пробы ' + p[1] + ' появятся позже', p[1] + localize(' probes are coming later')]; }
   // Probe id the core knows for a button ("tcp" may come as "tcp443"), or null while the engine does not send it.
   function probeId(p) {
     var ids = WT.probesAvailable && WT.probesAvailable.length ? WT.probesAvailable : ['icmp'];
@@ -161,7 +160,12 @@
   }
   function probeBtn(p) {
     var off = !probeId(p[0]), on = !off && ST.probes.indexOf(p[0]) >= 0, tip = '';
-    if (off) { var t = offTip(p); tip = '<span class="wth-tip" role="tooltip">' + T(t[0], t[1]) + '</span>'; }
+    if (off) {
+      tip = '<span class="wth-tip" role="tooltip">' +
+        T('Трассировка маршрута доступна только по ICMP. Для проверки своего эхо-сервера откройте «Настройки → Эхо TCP / UDP».',
+          localize('Route tracing supports ICMP only. To test your echo server, open Settings → TCP / UDP echo.')) +
+        '</span>';
+    }
     return '<button type="button" class="wth-opt' + (off ? ' has-tip' : '') + '" data-probe="' + p[0] + '" aria-pressed="' + on + '"' +
       (off ? ' aria-disabled="true"' : '') + '>' + (off ? '' : I(on ? 'check' : 'plus')) + T(p[1], p[1]) + tip + '</button>';
   }
