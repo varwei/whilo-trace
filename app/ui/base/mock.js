@@ -379,7 +379,7 @@
       history: { fromMs: to - 86400000 * ([7, 30].indexOf(req.historyDays) >= 0 ? req.historyDays : 1), toMs: to, slots: 200, loss: HISTORY.slice() },
       loss: LOSS.slice(), ticks: TICKS, settings: copy(settings), probesAvailable: ['icmp'],
       ratePps: rows.filter(function (r) { return !r.paused; }).length ? 18 : 0, rateCap: settings.probeCap, roundsSkipped: 0,
-      historyBytes: 37748736, update: null, version: '0.4.1', recent: recent.slice(),
+      historyBytes: 37748736, update: null, version: '0.5.0', recent: recent.slice(),
       geo: geoState(),
     };
     // The mockup labels are for 16:00; once time moves (?mock=live) or the past is shown, WT.ticksAt(toMs) makes them.
