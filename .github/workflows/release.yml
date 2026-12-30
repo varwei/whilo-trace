@@ -35,6 +35,7 @@ jobs:
           if-no-files-found: error
 
   windows:
+    if: github.event_name != 'workflow_dispatch'
     needs: geo
     runs-on: windows-latest
     steps:
@@ -80,6 +81,7 @@ jobs:
           path: dist/*
 
   linux:
+    if: github.event_name != 'workflow_dispatch'
     needs: geo
     # The oldest supported runner: the AppImage then runs on older distributions too.
     runs-on: ubuntu-22.04
@@ -118,7 +120,7 @@ jobs:
 
   macos:
     needs: geo
-    runs-on: macos-15-intel
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -141,6 +143,8 @@ jobs:
           cargo build --release -p whilo-trace-cli --target x86_64-apple-darwin
           lipo -create -output .target/whilo-trace-cli \
             .target/aarch64-apple-darwin/release/whilo-trace-cli .target/x86_64-apple-darwin/release/whilo-trace-cli
+      - name: macOS tests
+        run: cargo test --no-fail-fast -p whilo-trace-engine -p whilo-trace-store -p whilo-trace-geo -p whilo-trace-cli
       - name: Package
         run: |
           v=$(node -p "require('./app/tauri.conf.json').version")
